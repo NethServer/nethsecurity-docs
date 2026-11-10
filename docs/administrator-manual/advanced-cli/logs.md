@@ -41,6 +41,21 @@ In-memory logs are useful for short-term troubleshooting only. For audit-oriente
 OpenVPN connection history is permanently saved on all systems equipped with persistent storage.
 This allows administrators to review historical OpenVPN connection activity, support troubleshooting, and provide evidence during audit or incident analysis.
 
+## Log format {#log-format}
+
+Every log line goes through the same cleanup before being written anywhere, so `/var/log/messages`, remote syslog servers, the NethSecurity Controller, the Nethesis Cloud Log Manager and the local Victoria Logs all get the same lines:
+
+- the hostname is always the one configured on the firewall, the output of `uci get system.@system[0].hostname`, never the name resolved through DNS
+- the application name doesn't carry a version, for example banIP and adblock logs are tagged `banIP` and `adblock`
+- applications that write their own level inside the message, like Telegraf, Victoria Logs and Victoria Metrics, get it as the syslog severity, and their duplicated timestamp is removed
+- noisy lines, like every command sent to the OpenVPN management interface, are dropped
+
+The severity fix is visible where the severity is sent along with the line: remote servers, Controller and Victoria Logs. Selectors like `*.info` still filter on the severity set by the application.
+
+Custom rules added to `/etc/rsyslog.conf` receive the same cleaned logs. File and forward actions without a `template` use the same format of `/var/log/messages` and of the RFC 3164 forwarders. To use a different format, set it in the action, for example:
+
+    action(type="omfwd" target="192.168.1.88" port="514" protocol="udp" template="RSYSLOG_TraditionalForwardFormat")
+
 ## Forwarding to a remote server
 
 It is sufficient to configure the UCI database with the desired options, then commit the changes, and finally restart the service. Temporary logs will continue to be visible in `/var/log/messages` and will also be sent to the remote server.
@@ -63,7 +78,7 @@ And finally, restart the service: :
 
     /etc/init.d/rsyslog restart
 
-By default the forwarder uses the TraditionalFileFormat (RFC 3164) for the logs. It is possible also to configure RFC 5424 using the same syntax: :
+By default the forwarder sends the logs in RFC 3164 format, see [Log format](#log-format). It is possible also to configure RFC 5424 using the same syntax: :
 
     uci set rsyslog.clm.rfc=5424
 
