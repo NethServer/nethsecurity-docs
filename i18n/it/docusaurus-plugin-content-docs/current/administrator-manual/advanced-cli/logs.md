@@ -41,6 +41,21 @@ I log in memoria sono utili solo per la risoluzione di problemi a breve termine.
 La cronologia delle connessioni OpenVPN viene salvata permanentemente su tutti i sistemi dotati di storage persistente.
 Ciò consente agli amministratori di esaminare la cronologia delle connessioni VPN, supportare la risoluzione dei problemi e fornire prove durante audit o analisi di incidenti.
 
+## Formato dei registri {#log-format}
+
+Ogni riga di registro passa per la stessa pulizia prima di essere scritta, quindi `/var/log/messages`, i server syslog remoti, il NethSecurity Controller, il Nethesis Cloud Log Manager e il Victoria Logs locale ricevono tutti le stesse righe:
+
+- il nome host è sempre quello configurato sul firewall, l'output di `uci get system.@system[0].hostname`, mai il nome risolto tramite DNS
+- il nome dell'applicazione non contiene la versione, ad esempio i registri di banIP e adblock hanno come tag `banIP` e `adblock`
+- le applicazioni che scrivono il proprio livello all'interno del messaggio, come Telegraf, Victoria Logs e Victoria Metrics, lo ottengono come severità syslog, e il loro timestamp duplicato viene rimosso
+- le righe superflue, come ogni comando inviato all'interfaccia di gestione di OpenVPN, vengono scartate
+
+La correzione della severità è visibile dove la severità viene inviata insieme alla riga: server remoti, Controller e Victoria Logs. I selettori come `*.info` filtrano ancora sulla severità impostata dall'applicazione.
+
+Le regole personalizzate aggiunte a `/etc/rsyslog.conf` ricevono gli stessi registri ripuliti. Le azioni su file e di inoltro senza un `template` usano lo stesso formato di `/var/log/messages` e dei forwarder RFC 3164. Per usare un formato diverso, impostarlo nell'azione, ad esempio:
+
+    action(type="omfwd" target="192.168.1.88" port="514" protocol="udp" template="RSYSLOG_TraditionalForwardFormat")
+
 ## Inoltro a un server remoto
 
 È sufficiente configurare il database UCI con le opzioni desiderate, quindi eseguire il commit delle modifiche e infine riavviare il servizio. I registri temporanei continueranno a essere visibili in `/var/log/messages` e verranno anche inviati al server remoto.
@@ -63,7 +78,7 @@ E infine, riavviare il servizio: :
 
     /etc/init.d/rsyslog restart
 
-Per impostazione predefinita, il forwarder utilizza TraditionalFileFormat (RFC 3164) per i registri. È anche possibile configurare RFC 5424 utilizzando la stessa sintassi: :
+Per impostazione predefinita, il forwarder invia i registri in formato RFC 3164, vedere [Formato dei registri](#log-format). È anche possibile configurare RFC 5424 utilizzando la stessa sintassi: :
 
     uci set rsyslog.clm.rfc=5424
 
