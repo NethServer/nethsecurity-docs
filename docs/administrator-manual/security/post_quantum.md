@@ -175,4 +175,7 @@ NethSecurity will support them when Let's Encrypt and the browsers do. Until
 then, use RSA 4096 or ECDSA P-384 certificates. They are a safe interim choice:
 a quantum attack on a certificate needs a quantum computer at the time of the
 connection, and the traffic itself is already protected by the post-quantum key
-exchange.
+exchange. NethSecurity already follows this rule:
+
+- the self-signed certificate created at installation uses an ECDSA P-384 key;
+- Let's Encrypt certificates are requested with an RSA 4096 key.

@@ -185,4 +185,7 @@ NethSecurity li supporterà quando lo faranno Let's Encrypt e i browser. Fino ad
 allora, usare certificati RSA 4096 o ECDSA P-384. Sono una scelta transitoria
 sicura: un attacco quantistico a un certificato richiede un computer quantistico
 al momento della connessione, e il traffico è già protetto dallo scambio di
-chiavi post-quantistico.
+chiavi post-quantistico. NethSecurity segue già questa regola:
+
+- il certificato autofirmato creato all'installazione usa una chiave ECDSA P-384;
+- i certificati Let's Encrypt sono richiesti con una chiave RSA 4096.
