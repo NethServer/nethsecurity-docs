@@ -141,8 +141,8 @@ pronti:
   privo, poi consegnare la nuova configurazione al peer.
 - **IPsec**: applicare le [impostazioni IPsec](#vpn-ipsec) su entrambi i firewall.
 - **Certificati Let's Encrypt**: i nuovi certificati usano RSA 4096, quelli
-  esistenti mantengono la loro chiave. Richiedere un nuovo certificato per gli
-  stessi domini, impostarlo come predefinito se serve, poi eliminare il vecchio.
+  esistenti mantengono la loro chiave. Per passare un certificato esistente a
+  RSA 4096, eliminarlo e richiederlo di nuovo.
   Vedi [Certificati](../network/reverse_proxy.md#certificates-section).
 - **Chiavi host SSH**: vedi
   [Chiavi host post-quantistiche](#post-quantum-host-keys).

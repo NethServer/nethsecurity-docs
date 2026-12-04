@@ -132,8 +132,8 @@ connection must change together. Move them when you are ready:
   give the new configuration to the peer.
 - **IPsec**: apply the [IPsec settings](#vpn-ipsec) on both firewalls.
 - **Let's Encrypt certificates**: new certificates use RSA 4096, existing ones
-  keep their key. Request a new certificate for the same domains, set it as
-  default if needed, then delete the old one. See
+  keep their key. To move an existing certificate to RSA 4096, delete it and
+  request it again. See
   [Certificates](../network/reverse_proxy.md#certificates-section).
 - **SSH host keys**: see [Post-quantum host keys](#post-quantum-host-keys).
 
