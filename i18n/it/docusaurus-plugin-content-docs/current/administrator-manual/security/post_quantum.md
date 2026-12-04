@@ -21,9 +21,29 @@ NethSecurity passa agli algoritmi post-quantistici un passo alla volta:
   niente smette di funzionare: questa pagina spiega come aggiornarli quando si è
   pronti.
 
-La protezione post-quantistica del traffico (scambio di chiavi) è già
-disponibile. L'autenticazione post-quantistica (certificati) non ancora: vedi
-[Traffico e autenticazione](#traffic-and-authentication).
+## Traffico e autenticazione {#traffic-and-authentication}
+
+Ogni connessione cifrata svolge due compiti diversi, con algoritmi diversi:
+
+- Lo **scambio di chiavi** protegge il **traffico**. Le due parti concordano una
+  chiave segreta che cifra i dati. Se un attaccante registra il traffico oggi e
+  in futuro rompe lo scambio di chiavi con un computer quantistico, può leggere i
+  dati. Per questo lo scambio di chiavi è la parte più urgente.
+- L'**autenticazione** dimostra **chi** c'è dall'altra parte: il certificato di
+  un server web, la chiave host di un server SSH, i certificati di una VPN. Usa
+  le firme. Per falsificare una firma un attaccante ha bisogno di un computer
+  quantistico durante la connessione, e romperla in seguito non serve: il
+  traffico registrato resta al sicuro.
+
+| | Scambio di chiavi (traffico) | Autenticazione (firme) |
+|---|---|---|
+| Rischio | Traffico registrato decifrato in futuro | Qualcuno si spaccia per il firewall, quando i computer quantistici esisteranno |
+| Algoritmo post-quantistico | ML-KEM, come ibrido `X25519MLKEM768` | ML-DSA |
+| In NethSecurity | Già disponibile per la maggior parte dei servizi, vedi [sotto](#key-exchange-in-nethsecurity) | Solo chiavi host SSH, con [OpenSSH](../advanced-cli/openssh.md); per i certificati bisogna [attendere](#post-quantum-certificates) |
+
+Un algoritmo **ibrido** usa insieme un algoritmo classico e uno
+post-quantistico. Resta sicuro finché almeno uno dei due regge. Per questo
+`X25519MLKEM768` è sicuro anche se X25519 da solo non lo è.
 
 ## Algoritmi consigliati {#recommended-algorithms}
 
@@ -151,30 +171,6 @@ ssh -v root@FIREWALL true 2>&1 | grep 'kex: algorithm'
 ```
 
 L'output mostra `mlkem768x25519-sha256`.
-
-## Traffico e autenticazione {#traffic-and-authentication}
-
-Ogni connessione cifrata svolge due compiti diversi, con algoritmi diversi:
-
-- Lo **scambio di chiavi** protegge il **traffico**. Le due parti concordano una
-  chiave segreta che cifra i dati. Se un attaccante registra il traffico oggi e
-  in futuro rompe lo scambio di chiavi con un computer quantistico, può leggere i
-  dati. Per questo lo scambio di chiavi è la parte più urgente.
-- L'**autenticazione** dimostra **chi** c'è dall'altra parte: il certificato di
-  un server web, la chiave host di un server SSH, i certificati di una VPN. Usa
-  le firme. Per falsificare una firma un attaccante ha bisogno di un computer
-  quantistico durante la connessione, e romperla in seguito non serve: il
-  traffico registrato resta al sicuro.
-
-| | Scambio di chiavi (traffico) | Autenticazione (firme) |
-|---|---|---|
-| Rischio | Traffico registrato decifrato in futuro | Qualcuno si spaccia per il firewall, quando i computer quantistici esisteranno |
-| Algoritmo post-quantistico | ML-KEM, come ibrido `X25519MLKEM768` | ML-DSA |
-| In NethSecurity | Già disponibile per la maggior parte dei servizi, vedi [sopra](#key-exchange-in-nethsecurity) | Solo chiavi host SSH, con [OpenSSH](../advanced-cli/openssh.md); per i certificati bisogna [attendere](#post-quantum-certificates) |
-
-Un algoritmo **ibrido** usa insieme un algoritmo classico e uno
-post-quantistico. Resta sicuro finché almeno uno dei due regge. Per questo
-`X25519MLKEM768` è sicuro anche se X25519 da solo non lo è.
 
 ## Certificati post-quantistici {#post-quantum-certificates}
 

@@ -18,9 +18,28 @@ NethSecurity moves to post-quantum algorithms step by step:
 - an update does not change existing keys, certificates or VPNs, so nothing
   stops working: this page explains how to move them when you are ready.
 
-Post-quantum protection of the traffic (key exchange) is available now.
-Post-quantum authentication (certificates) is not yet: see
-[Traffic and authentication](#traffic-and-authentication).
+## Traffic and authentication {#traffic-and-authentication}
+
+Every encrypted connection does two different jobs, with different algorithms:
+
+- **Key exchange** protects the **traffic**. The two sides agree on a secret
+  key that encrypts the data. If an attacker records the traffic today and breaks
+  the key exchange later with a quantum computer, the attacker can read the data.
+  This is why key exchange is the most urgent part.
+- **Authentication** proves **who** is on the other side: the certificate of a
+  web server, the host key of an SSH server, the certificates of a VPN. It uses
+  signatures. To fake a signature an attacker needs a quantum computer during
+  the connection, and breaking it later is useless: recorded traffic stays safe.
+
+| | Key exchange (traffic) | Authentication (signatures) |
+|---|---|---|
+| Risk | Recorded traffic decrypted later | Someone pretends to be the firewall, once quantum computers exist |
+| Post-quantum algorithm | ML-KEM, as hybrid `X25519MLKEM768` | ML-DSA |
+| In NethSecurity | Available now for most services, see [below](#key-exchange-in-nethsecurity) | Only SSH host keys, with [OpenSSH](../advanced-cli/openssh.md); certificates must [wait](#post-quantum-certificates) |
+
+A **hybrid** algorithm uses a classic algorithm and a post-quantum one together.
+It stays safe as long as one of the two holds. This is why `X25519MLKEM768` is
+safe even if X25519 alone is not.
 
 ## Recommended algorithms {#recommended-algorithms}
 
@@ -142,29 +161,6 @@ ssh -v root@FIREWALL true 2>&1 | grep 'kex: algorithm'
 ```
 
 The output shows `mlkem768x25519-sha256`.
-
-## Traffic and authentication {#traffic-and-authentication}
-
-Every encrypted connection does two different jobs, with different algorithms:
-
-- **Key exchange** protects the **traffic**. The two sides agree on a secret
-  key that encrypts the data. If an attacker records the traffic today and breaks
-  the key exchange later with a quantum computer, the attacker can read the data.
-  This is why key exchange is the most urgent part.
-- **Authentication** proves **who** is on the other side: the certificate of a
-  web server, the host key of an SSH server, the certificates of a VPN. It uses
-  signatures. To fake a signature an attacker needs a quantum computer during
-  the connection, and breaking it later is useless: recorded traffic stays safe.
-
-| | Key exchange (traffic) | Authentication (signatures) |
-|---|---|---|
-| Risk | Recorded traffic decrypted later | Someone pretends to be the firewall, once quantum computers exist |
-| Post-quantum algorithm | ML-KEM, as hybrid `X25519MLKEM768` | ML-DSA |
-| In NethSecurity | Available now for most services, see [below](#key-exchange-in-nethsecurity) | Only SSH host keys, with [OpenSSH](../advanced-cli/openssh.md); certificates must [wait](#post-quantum-certificates) |
-
-A **hybrid** algorithm uses a classic algorithm and a post-quantum one together.
-It stays safe as long as one of the two holds. This is why `X25519MLKEM768` is
-safe even if X25519 alone is not.
 
 ## Post-quantum certificates {#post-quantum-certificates}
 
