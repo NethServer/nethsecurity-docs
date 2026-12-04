@@ -76,7 +76,7 @@ Attackers usually target many firewalls at once. NethSecurity and NethServer sys
 It works this way:
 
 - When Threat Shield IP blocks an IP address with the [brute force protection](#brute_force-section), the firewall sends that address to Nethesis. Only public addresses are sent. The firewall sends them every 5 minutes.
-- When enough systems report the same address, Nethesis adds it to the `Nethesis community - Level 2` blocklist.
+- When enough systems report the same address, Nethesis adds it to the `Nethesis community - Level 2` blocklist. This feature is also known as Collective Defense.
 - Firewalls with the Threat Shield add-on can enable this blocklist from the `Blocklist feeds` tab, like the other Enterprise blocklists. It is disabled by default.
 
 Registered firewalls also apply the Nethesis global allowlist. The addresses in this list, such as the Nethesis subscription servers, are never blocked.
@@ -160,6 +160,8 @@ Countries are organized into regions (Africa, Americas, Asia, Europe, Oceania an
 
 Click **Save** to apply the configuration.
 
+Geoblocking applies to all ports and protocols: it is not possible to limit it to a single port or to a specific port forward, and you cannot use it to allow only some countries on a service. To restrict who can reach a port forward, use the `Restrict access to` field of the [port forward](../firewall/port_forward.md), which accepts IP addresses, CIDR blocks and objects.
+
 :::warning
 
 Avoid blocking the regions where your own users are located, otherwise legitimate traffic may be dropped.
@@ -179,6 +181,53 @@ uci commit banip
 ```
 
 ## Block brute force attacks {#brute_force-section}
+
+Starting from NethSecurity 8.9.0, brute force protection is based on [fail2ban](https://github.com/fail2ban/fail2ban). When Threat Shield IP is enabled, fail2ban reads the system log and bans the addresses that fail to authenticate too many times. Each protected service has its own jail, with its own threshold.
+
+To configure it, open the `Settings` tab of the `Threat shield IP` page and go to the `Block brute force attacks` section:
+
+- `Block brute force attacks`: the switch that enables or disables the protection.
+- `Ban time`: how long an address stays banned. The default is 30 minutes.
+- `Protected services`: the services to protect. Each one matches a jail, and you can enable only the ones you need.
+
+| Protected service | Jail | Detects | Bans after |
+|---|---|---|---|
+| `SSH brute force` | `ns-ssh` | SSH login failures and disconnections before login | 3 attempts in 10 minutes |
+| `Web UI brute force` | `ns-webui` | Web interface and API login failures | 8 attempts in 1 hour |
+| `OpenVPN brute force` | `ns-openvpn` | OpenVPN Road Warrior authentication and TLS handshake failures | 6 attempts in 10 minutes |
+| `Reverse proxy login failures` | `ns-proxy-auth` | Reverse proxy 403 responses and Basic authentication 401 responses | 6 attempts in 10 minutes |
+| `Web scan` | `ns-proxy-scan` | Reverse proxy and web interface 404 responses, static files excluded | 20 attempts in 2 minutes |
+
+A ban drops all traffic from that address, including replies to connections opened by the firewall or by local hosts. Bans are lost on reboot and survive firewall reloads.
+
+These addresses are never banned:
+
+- the loopback interface
+- the static networks of the non-WAN interfaces, so login attempts from your local networks are never blocked
+- the firewall's own addresses
+- the addresses in the [local allowlist](#local_allowlist-section) and in the allowlist feeds
+
+Adding an address that is already banned to the local allowlist unbans it. The ban can return if you remove the address from the allowlist before the ban expires.
+
+To check the jails and the banned addresses, run these commands in a root shell of the firewall:
+
+```
+fail2ban-client status
+fail2ban-client status ns-webui
+nft list table inet f2b-table
+```
+
+To unban an address:
+
+```
+fail2ban-client unban IP_ADDRESS
+```
+
+fail2ban logs bans, unbans and errors in `/var/log/messages`, not every failed attempt.
+
+### NethSecurity 8.8 and older
+
+On NethSecurity 8.8 and older, the settings and commands below apply.
 
 When Threat Shield IP is enabled, the system automatically starts checking for brute force attack attempts on firewall services. By default, the monitored services include SSH access and the login to NethSecurity UI. The system detects login attempts and automatically blocks IPs that have failed to enter the correct credentials.
 
