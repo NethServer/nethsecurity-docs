@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Crittografia post-quantistica | NethSecurity documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.nethsecurity.org/pr-preview/pr-335/it/docs/administrator-manual/security/post_quantum"><meta data-rh="true" property="og:locale" content="it_IT"><meta data-rh="true" property="og:locale:alternate" content="en_US"><meta data-rh="true" name="docusaurus_locale" content="it"><meta data-rh="true" name="docsearch:language" content="it"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Crittografia post-quantistica | NethSecurity documentation"><meta data-rh="true" name="description" content="post-quantum-cryptography}"><meta data-rh="true" property="og:description" content="post-quantum-cryptography}"><link data-rh="true" rel="icon" href="/pr-preview/pr-335/it/img/favicon.png"><link data-rh="true" rel="canonical" href="https://docs.nethsecurity.org/pr-preview/pr-335/it/docs/administrator-manual/security/post_quantum"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/pr-preview/pr-335/docs/administrator-manual/security/post_quantum" hreflang="en-US"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/pr-preview/pr-335/it/docs/administrator-manual/security/post_quantum" hreflang="it-IT"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/pr-preview/pr-335/docs/administrator-manual/security/post_quantum" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://10HTUTQ94F-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Crittografia post-quantistica","item":"https://docs.nethsecurity.org/pr-preview/pr-335/it/docs/administrator-manual/security/post_quantum"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="NethSecurity documentation" href="/pr-preview/pr-335/it/opensearch.xml"><link rel="stylesheet" href="/pr-preview/pr-335/it/assets/css/styles.9ee30886.css">
-<script src="/pr-preview/pr-335/it/assets/js/runtime~main.c6680b3b.js" defer="defer"></script>
+<script src="/pr-preview/pr-335/it/assets/js/runtime~main.a70e2bdf.js" defer="defer"></script>
 <script src="/pr-preview/pr-335/it/assets/js/main.f44da951.js" defer="defer"></script>
 </head>
 <body>
@@ -27,9 +27,48 @@ predefinite più robuste;</li>
 niente smette di funzionare: questa pagina spiega come aggiornarli quando si è
 pronti.</li>
 </ul>
-<p>La protezione post-quantistica del traffico (scambio di chiavi) è già
-disponibile. L&#x27;autenticazione post-quantistica (certificati) non ancora: vedi
-<a href="#traffic-and-authentication" class="">Traffico e autenticazione</a>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="traffic-and-authentication">Traffico e autenticazione<a href="#traffic-and-authentication" class="hash-link" aria-label="Link diretto a Traffico e autenticazione" title="Link diretto a Traffico e autenticazione" translate="no">​</a></h2>
+<p>Ogni connessione cifrata svolge due compiti diversi, con algoritmi diversi:</p>
+<ul>
+<li class="">Lo <strong>scambio di chiavi</strong> protegge il <strong>traffico</strong>. Le due parti concordano una
+chiave segreta che cifra i dati. Se un attaccante registra il traffico oggi e
+in futuro rompe lo scambio di chiavi con un computer quantistico, può leggere i
+dati. Per questo lo scambio di chiavi è la parte più urgente.</li>
+<li class="">L&#x27;<strong>autenticazione</strong> dimostra <strong>chi</strong> c&#x27;è dall&#x27;altra parte: il certificato di
+un server web, la chiave host di un server SSH, i certificati di una VPN. Usa
+le firme. Per falsificare una firma un attaccante ha bisogno di un computer
+quantistico durante la connessione, e romperla in seguito non serve: il
+traffico registrato resta al sicuro.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th>Scambio di chiavi (traffico)</th><th>Autenticazione (firme)</th></tr></thead><tbody><tr><td>Rischio</td><td>Traffico registrato decifrato in futuro</td><td>Qualcuno si spaccia per il firewall, quando i computer quantistici esisteranno</td></tr><tr><td>Algoritmo post-quantistico</td><td>ML-KEM, come ibrido <code>X25519MLKEM768</code></td><td>ML-DSA</td></tr><tr><td>In NethSecurity</td><td>Già disponibile per la maggior parte dei servizi, vedi <a href="#key-exchange-in-nethsecurity" class="">sotto</a></td><td>Solo chiavi host SSH, con <a class="" href="/pr-preview/pr-335/it/docs/administrator-manual/advanced-cli/openssh">OpenSSH</a>; per i certificati bisogna <a href="#post-quantum-certificates" class="">attendere</a></td></tr></tbody></table>
+<p>Un algoritmo <strong>ibrido</strong> usa insieme un algoritmo classico e uno
+post-quantistico. Resta sicuro finché almeno uno dei due regge. Per questo
+<code>X25519MLKEM768</code> è sicuro anche se X25519 da solo non lo è.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="recommended-algorithms">Algoritmi consigliati<a href="#recommended-algorithms" class="hash-link" aria-label="Link diretto a Algoritmi consigliati" title="Link diretto a Algoritmi consigliati" translate="no">​</a></h2>
 <p>Seguire queste regole quando si creano chiavi, certificati e VPN, sul firewall e
 dall&#x27;altra parte della connessione:</p>
@@ -134,8 +173,8 @@ predefinite, poi spostarvi i client.</li>
 privo, poi consegnare la nuova configurazione al peer.</li>
 <li class=""><strong>IPsec</strong>: applicare le <a href="#vpn-ipsec" class="">impostazioni IPsec</a> su entrambi i firewall.</li>
 <li class=""><strong>Certificati Let&#x27;s Encrypt</strong>: i nuovi certificati usano RSA 4096, quelli
-esistenti mantengono la loro chiave. Richiedere un nuovo certificato per gli
-stessi domini, impostarlo come predefinito se serve, poi eliminare il vecchio.
+esistenti mantengono la loro chiave. Per passare un certificato esistente a
+RSA 4096, eliminarlo e richiederlo di nuovo.
 Vedi <a class="" href="/pr-preview/pr-335/it/docs/administrator-manual/network/reverse_proxy#certificates-section">Certificati</a>.</li>
 <li class=""><strong>Chiavi host SSH</strong>: vedi
 <a href="#post-quantum-host-keys" class="">Chiavi host post-quantistiche</a>.</li>
@@ -152,48 +191,6 @@ dell&#x27;interfaccia web:</p>
 <p>Da un computer con OpenSSH 10 o successivo, verificare lo scambio di chiavi SSH:</p>
 <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">ssh -v root@FIREWALL true 2&gt;&amp;1 | grep &#x27;kex: algorithm&#x27;</span><br></div></code></pre></div></div>
 <p>L&#x27;output mostra <code>mlkem768x25519-sha256</code>.</p>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="traffic-and-authentication">Traffico e autenticazione<a href="#traffic-and-authentication" class="hash-link" aria-label="Link diretto a Traffico e autenticazione" title="Link diretto a Traffico e autenticazione" translate="no">​</a></h2>
-<p>Ogni connessione cifrata svolge due compiti diversi, con algoritmi diversi:</p>
-<ul>
-<li class="">Lo <strong>scambio di chiavi</strong> protegge il <strong>traffico</strong>. Le due parti concordano una
-chiave segreta che cifra i dati. Se un attaccante registra il traffico oggi e
-in futuro rompe lo scambio di chiavi con un computer quantistico, può leggere i
-dati. Per questo lo scambio di chiavi è la parte più urgente.</li>
-<li class="">L&#x27;<strong>autenticazione</strong> dimostra <strong>chi</strong> c&#x27;è dall&#x27;altra parte: il certificato di
-un server web, la chiave host di un server SSH, i certificati di una VPN. Usa
-le firme. Per falsificare una firma un attaccante ha bisogno di un computer
-quantistico durante la connessione, e romperla in seguito non serve: il
-traffico registrato resta al sicuro.</li>
-</ul>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th></th><th>Scambio di chiavi (traffico)</th><th>Autenticazione (firme)</th></tr></thead><tbody><tr><td>Rischio</td><td>Traffico registrato decifrato in futuro</td><td>Qualcuno si spaccia per il firewall, quando i computer quantistici esisteranno</td></tr><tr><td>Algoritmo post-quantistico</td><td>ML-KEM, come ibrido <code>X25519MLKEM768</code></td><td>ML-DSA</td></tr><tr><td>In NethSecurity</td><td>Già disponibile per la maggior parte dei servizi, vedi <a href="#key-exchange-in-nethsecurity" class="">sopra</a></td><td>Solo chiavi host SSH, con <a class="" href="/pr-preview/pr-335/it/docs/administrator-manual/advanced-cli/openssh">OpenSSH</a>; per i certificati bisogna <a href="#post-quantum-certificates" class="">attendere</a></td></tr></tbody></table>
-<p>Un algoritmo <strong>ibrido</strong> usa insieme un algoritmo classico e uno
-post-quantistico. Resta sicuro finché almeno uno dei due regge. Per questo
-<code>X25519MLKEM768</code> è sicuro anche se X25519 da solo non lo è.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="post-quantum-certificates">Certificati post-quantistici<a href="#post-quantum-certificates" class="hash-link" aria-label="Link diretto a Certificati post-quantistici" title="Link diretto a Certificati post-quantistici" translate="no">​</a></h2>
 <p>I certificati con chiavi ML-DSA non sono ancora supportati. Servono:</p>
 <ul>
@@ -206,6 +203,10 @@ nel 2027, senza una data certa;</li>
 allora, usare certificati RSA 4096 o ECDSA P-384. Sono una scelta transitoria
 sicura: un attacco quantistico a un certificato richiede un computer quantistico
 al momento della connessione, e il traffico è già protetto dallo scambio di
-chiavi post-quantistico.</p></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/NethServer/nethsecurity-docs/tree/main/docs/administrator-manual/security/post_quantum.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Modifica questa pagina</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Pagina del documento"><a class="pagination-nav__link pagination-nav__link--prev" href="/pr-preview/pr-335/it/docs/administrator-manual/security/ips"><div class="pagination-nav__sublabel">Precedente</div><div class="pagination-nav__label">Sistema di prevenzione delle intrusioni (Snort)</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/pr-preview/pr-335/it/docs/administrator-manual/vpn/openvpn_roadwarrior"><div class="pagination-nav__sublabel">Successivo</div><div class="pagination-nav__label">OpenVPN Road Warrior</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#recommended-algorithms" class="table-of-contents__link toc-highlight">Algoritmi consigliati</a></li><li><a href="#key-exchange-in-nethsecurity" class="table-of-contents__link toc-highlight">Scambio di chiavi in NethSecurity</a></li><li><a href="#vpn" class="table-of-contents__link toc-highlight">VPN</a><ul><li><a href="#vpn-openvpn" class="table-of-contents__link toc-highlight">OpenVPN</a></li><li><a href="#vpn-wireguard" class="table-of-contents__link toc-highlight">WireGuard</a></li><li><a href="#vpn-ipsec" class="table-of-contents__link toc-highlight">IPsec</a></li></ul></li><li><a href="#existing-setups" class="table-of-contents__link toc-highlight">Configurazioni esistenti</a></li><li><a href="#post-quantum-host-keys" class="table-of-contents__link toc-highlight">Chiavi host post-quantistiche</a></li><li><a href="#check-key-exchange" class="table-of-contents__link toc-highlight">Verificare lo scambio di chiavi</a></li><li><a href="#traffic-and-authentication" class="table-of-contents__link toc-highlight">Traffico e autenticazione</a></li><li><a href="#post-quantum-certificates" class="table-of-contents__link toc-highlight">Certificati post-quantistici</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Documentazione</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/administrator-manual">Manuale amministratore</a></li><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/tutorial">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/tools">Strumenti</a></li><li class="footer__item"><a href="https://nethserver.github.io/nethsecurity/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Manuale dello sviluppatore<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.nethsecurity.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Sito NethSecurity<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://community.nethserver.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Comunità NethServer<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Altro</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/administrator-manual/installation/download">Download</a></li><li class="footer__item"><a href="/pr-preview/pr-335/it/packages/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Package browser<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/NethServer/nethsecurity-docs" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Nethesis Srl and the NethSecurity project contributors</div></div></div></footer></div>
+chiavi post-quantistico. NethSecurity segue già questa regola:</p>
+<ul>
+<li class="">il certificato autofirmato creato all&#x27;installazione usa una chiave ECDSA P-384;</li>
+<li class="">i certificati Let&#x27;s Encrypt sono richiesti con una chiave RSA 4096.</li>
+</ul></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/NethServer/nethsecurity-docs/tree/main/docs/administrator-manual/security/post_quantum.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Modifica questa pagina</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Pagina del documento"><a class="pagination-nav__link pagination-nav__link--prev" href="/pr-preview/pr-335/it/docs/administrator-manual/security/ips"><div class="pagination-nav__sublabel">Precedente</div><div class="pagination-nav__label">Sistema di prevenzione delle intrusioni (Snort)</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/pr-preview/pr-335/it/docs/administrator-manual/vpn/openvpn_roadwarrior"><div class="pagination-nav__sublabel">Successivo</div><div class="pagination-nav__label">OpenVPN Road Warrior</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#traffic-and-authentication" class="table-of-contents__link toc-highlight">Traffico e autenticazione</a></li><li><a href="#recommended-algorithms" class="table-of-contents__link toc-highlight">Algoritmi consigliati</a></li><li><a href="#key-exchange-in-nethsecurity" class="table-of-contents__link toc-highlight">Scambio di chiavi in NethSecurity</a></li><li><a href="#vpn" class="table-of-contents__link toc-highlight">VPN</a><ul><li><a href="#vpn-openvpn" class="table-of-contents__link toc-highlight">OpenVPN</a></li><li><a href="#vpn-wireguard" class="table-of-contents__link toc-highlight">WireGuard</a></li><li><a href="#vpn-ipsec" class="table-of-contents__link toc-highlight">IPsec</a></li></ul></li><li><a href="#existing-setups" class="table-of-contents__link toc-highlight">Configurazioni esistenti</a></li><li><a href="#post-quantum-host-keys" class="table-of-contents__link toc-highlight">Chiavi host post-quantistiche</a></li><li><a href="#check-key-exchange" class="table-of-contents__link toc-highlight">Verificare lo scambio di chiavi</a></li><li><a href="#post-quantum-certificates" class="table-of-contents__link toc-highlight">Certificati post-quantistici</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Documentazione</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/administrator-manual">Manuale amministratore</a></li><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/tutorial">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/tools">Strumenti</a></li><li class="footer__item"><a href="https://nethserver.github.io/nethsecurity/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Manuale dello sviluppatore<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.nethsecurity.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Sito NethSecurity<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://community.nethserver.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Comunità NethServer<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Altro</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/pr-preview/pr-335/it/docs/administrator-manual/installation/download">Download</a></li><li class="footer__item"><a href="/pr-preview/pr-335/it/packages/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Package browser<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/NethServer/nethsecurity-docs" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Nethesis Srl and the NethSecurity project contributors</div></div></div></footer></div>
 </body>
 </html>
