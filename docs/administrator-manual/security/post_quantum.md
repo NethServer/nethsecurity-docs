@@ -31,11 +31,10 @@ Every encrypted connection does two different jobs, with different algorithms:
   signatures. To fake a signature an attacker needs a quantum computer during
   the connection, and breaking it later is useless: recorded traffic stays safe.
 
-| | Key exchange (traffic) | Authentication (signatures) |
-|---|---|---|
-| Risk | Recorded traffic decrypted later | Someone pretends to be the firewall, once quantum computers exist |
-| Post-quantum algorithm | ML-KEM, as hybrid `X25519MLKEM768` | ML-DSA |
-| In NethSecurity | Available now for most services, see [below](#key-exchange-in-nethsecurity) | Only SSH host keys, with [OpenSSH](../advanced-cli/openssh.md); certificates must [wait](#post-quantum-certificates) |
+| Job | Protects | Risk from a quantum computer | Post-quantum algorithm | In NethSecurity |
+|---|---|---|---|---|
+| Key exchange | Traffic | Recorded traffic decrypted later | ML-KEM (`X25519MLKEM768`) | [Available now](#key-exchange-in-nethsecurity) |
+| Authentication | Identity | Someone pretends to be the firewall | ML-DSA | [SSH host keys](#post-quantum-host-keys) only; [certificates](#post-quantum-certificates) not yet |
 
 A **hybrid** algorithm uses a classic algorithm and a post-quantum one together.
 It stays safe as long as one of the two holds. This is why `X25519MLKEM768` is

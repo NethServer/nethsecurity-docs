@@ -35,11 +35,10 @@ Ogni connessione cifrata svolge due compiti diversi, con algoritmi diversi:
   quantistico durante la connessione, e romperla in seguito non serve: il
   traffico registrato resta al sicuro.
 
-| | Scambio di chiavi (traffico) | Autenticazione (firme) |
-|---|---|---|
-| Rischio | Traffico registrato decifrato in futuro | Qualcuno si spaccia per il firewall, quando i computer quantistici esisteranno |
-| Algoritmo post-quantistico | ML-KEM, come ibrido `X25519MLKEM768` | ML-DSA |
-| In NethSecurity | Già disponibile per la maggior parte dei servizi, vedi [sotto](#key-exchange-in-nethsecurity) | Solo chiavi host SSH, con [OpenSSH](../advanced-cli/openssh.md); per i certificati bisogna [attendere](#post-quantum-certificates) |
+| Compito | Protegge | Rischio da un computer quantistico | Algoritmo post-quantistico | In NethSecurity |
+|---|---|---|---|---|
+| Scambio di chiavi | Traffico | Traffico registrato decifrato in futuro | ML-KEM (`X25519MLKEM768`) | [Già disponibile](#key-exchange-in-nethsecurity) |
+| Autenticazione | Identità | Qualcuno si spaccia per il firewall | ML-DSA | Solo [chiavi host SSH](#post-quantum-host-keys); [certificati](#post-quantum-certificates) non ancora |
 
 Un algoritmo **ibrido** usa insieme un algoritmo classico e uno
 post-quantistico. Resta sicuro finché almeno uno dei due regge. Per questo
