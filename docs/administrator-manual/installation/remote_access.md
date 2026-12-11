@@ -208,6 +208,7 @@ The interactive menu lets you:
 
 - configure the keyboard layout
 - configure the LAN and WAN interfaces
+- change the `root` password
 - open or close access to the web user interface on port 9090 from the WAN
 
 ### Keyboard layout
@@ -226,6 +227,12 @@ The `setup` tool allows you to configure the following network settings:
 After making changes, the network configuration must be applied with the `Apply network changes` button in the network section.
 
 If you are using a non-US keyboard layout, you can change it in the setup tool before entering the network configuration. This is important because the network configuration requires typing IP addresses and other information that may be affected by the keyboard layout.
+
+### Root password
+
+Select the `password` item to change the `root` password. It is recommended to change the default password before opening access to the web user interface from the WAN.
+
+The new password is used to log in to the console, SSH and the web user interface. After changing it from the `setup` command, the [setup wizard](setup_wizard.md) skips the [change root password](setup_wizard.md#change_password-section) step.
 
 ### Access to port 9090 from WAN
 
