@@ -82,6 +82,20 @@ Quando si aggiunge manualmente un nuovo tunnel, sono disponibili i seguenti camp
 - `Porta UDP`: la porta a cui il tunnel WireGuard si connetterà
 - `Server DNS`: server DNS personalizzati da utilizzare quando il tunnel è attivo
 
+## Clamping del MSS {#wireguard_mtu_fix-section}
+
+Dalla versione 8.9.0 di NethSecurity, la zona firewall creata per un nuovo server, tunnel o configurazione importata WireGuard limita il TCP MSS all'MTU dell'interfaccia (opzione `mtu_fix`). Questo evita i trasferimenti TCP che si bloccano quando il path MTU discovery non funziona.
+
+Le zone create con versioni precedenti non vengono modificate, nemmeno quando si modifica il server o il tunnel. Per abilitarla su una zona esistente, trova la sezione della zona dell'interfaccia WireGuard, che ha il nome dell'interfaccia seguito da `vpn` (ad esempio `wg1vpn`):
+
+    uci show firewall | grep "name='wg1vpn'"
+
+L'output mostra la sezione, ad esempio `firewall.ns_befe2b84.name='wg1vpn'`. Poi abilita l'opzione su quella sezione:
+
+    uci set firewall.ns_befe2b84.mtu_fix='1'
+    uci commit firewall
+    reload_config
+
 ## Debug
 
 Per impostazione predefinita, WireGuard non registra nulla. Per abilitare la registrazione su `/var/log/messages`, utilizzare i seguenti comandi:
