@@ -21,7 +21,7 @@ NethSecurity can store logs in different ways depending on the installation type
 ### Physical appliances
 
 On NethSecurity physical appliances, **persistent storage is configured automatically** and used to store logs.
-When persistent storage is available, logs are saved on disk by [Victoria Logs](victoria_logs.md).
+When persistent storage is available, logs are saved on disk by Victoria Logs, see [Reading logs](#reading-logs).
 
 ### Virtual machines
 
@@ -35,6 +35,32 @@ For details about how to set and verify storage configuration, see [Storage](../
 If persistent storage is not configured, logs are written to a temporary in-memory directory.
 This prevents potential errors on the root file system in case of failure, but it is not suitable for long-term retention.
 In-memory logs are useful for short-term troubleshooting only. For audit-oriented deployments, configure persistent storage or remote log forwarding.
+
+## Reading logs {#reading-logs}
+
+From version 8.9.0, NethSecurity ships Victoria Logs by default, both with and without persistent storage. rsyslog forwards every log line to it on localhost port 5514, and logs are read from there. Use the **Logs** page of the web interface or the `ns-logs` command, instead of opening `/var/log/messages`.
+
+The **Logs** page shows the latest lines and loads older ones while scrolling. Lines can be filtered by text or, enabling **LogsQL**, with a [LogsQL](https://docs.victoriametrics.com/victorialogs/logsql/) query, and the time range can be limited, for example to **Since last boot**.
+
+`ns-logs` works like `less`, `tail` and `grep` on `/var/log/messages`. Without options it opens the last 7 days in `less`. Some examples:
+
+    ns-logs -f                            # follow new logs, like tail -f
+    ns-logs -n 100 dnsmasq                # last 100 lines containing dnsmasq
+    ns-logs -i error -v DHCPACK           # lines containing error, case-insensitive, without DHCPACK
+    ns-logs -a banIP -c --per 1d          # number of banIP lines per day in the last week
+    ns-logs --boot -1 -p err              # errors during the previous boot
+    ns-logs --since 2026-10-01 --until "2026-10-02 12:00"
+    ns-logs --info                        # first and last log, line count and retention
+
+Run `ns-logs --help` for all the options.
+
+### Victoria Logs web interface {#victoria-logs-web-ui}
+
+Victoria Logs also has its own web interface, on port 9428 (`/select/vmui`), accessible only from localhost. To reach it without exposing the service, use SSH port forwarding:
+
+    ssh -L 9428:127.0.0.1:9428 root@<firewall-ip>
+
+Then open `http://127.0.0.1:9428/select/vmui` in your browser.
 
 ## OpenVPN connection history
 
@@ -197,7 +223,7 @@ Logs are rotated to manage disk space and ensure that log files do not grow inde
 
 ### Storage log rotation {#storage-log-rotation-section}
 
-When using persistent storage, logs are stored by [Victoria Logs](victoria_logs.md) under `/mnt/data/victoria-logs-data` and kept for 1 year.
+When using persistent storage, logs are stored by Victoria Logs under `/mnt/data/victoria-logs-data` and kept for 1 year.
 
 Up to version 8.8, logs were also written to `/mnt/data/log/messages` and rotated weekly by `logrotate`. From version 8.9.0 that file is no longer written or rotated. Existing files are left on the disk and can be removed with:
 
@@ -205,36 +231,9 @@ Up to version 8.8, logs were also written to `/mnt/data/log/messages` and rotate
 
 ### In-memory log rotation
 
-If persistent storage is not present, the `/var/log/messages` log file is stored in RAM and rotated based on size. Once it reaches a predefined size limit, the log is rotated and compressed to conserve space. The rotated log is saved as `/var/log/messages.1.gz` in gzip format. The system retains only two versions of the log: the active log file and the latest rotated, compressed file. From version 1.4.0, by default, the log rotation threshold is set to 10% of the tmpfs filesystem mounted at `/tmp`.
+The `/var/log/messages` log file is always stored in RAM, also when persistent storage is present, and rotated based on size. Once it reaches a predefined size limit, the log is rotated and compressed to conserve space. The rotated log is saved as `/var/log/messages.1.gz` in gzip format. The system retains only two versions of the log: the active log file and the latest rotated, compressed file. From version 1.4.0, by default, the log rotation threshold is set to 10% of the tmpfs filesystem mounted at `/tmp`, with a minimum of 50 MB.
 
-The `ns-log-size` script manages the log rotation size for the Rsyslog service. It allows to **get** and **set** the log rotation size defined in bytes for the log file located at `/var/log/messages`.
-
-- **Get current size**: Retrieve the current log rotation size in bytes.
-- **Set new size**: Change the log rotation size to a specified value, ensuring that the new size is a positive integer and not less than 52428800 bytes (50 MB).
-- **Configuration safety**: If the specified size is below the minimum threshold, the script warns the user and does not make any changes to the configuration.
-
-#### Usage
-
-To use the script, run it with the following syntax:
-
-    ns-log-size {get|set <size>}
-
-- **get**: Outputs the current log rotation size in bytes.
-- **set \<size\>**: Sets the log rotation size to the specified value (in bytes).
-
-##### Example
-
-To get the current log rotation size:
-
-    ns-log-size get
-
-To set a new log rotation size to 104857600 bytes (100 MB):
-
-    ns-log-size set 104857600
-
-The service rsyslog is restarted automatically after the size is set.
-
-All changes to the log rotation size are directly written in the Rsyslog configuration file `/etc/rsyslog.conf`.
+Without persistent storage, Victoria Logs keeps its data in RAM under `/var/lib/victoria-logs-data`, for 7 days and up to 50 MB.
 
 ## Audit and compliance recommendations
 
@@ -255,5 +254,5 @@ Local persistent storage provides useful historical information, but for stronge
 
 ## Related information
 
-Administrative actions performed through the NethSecurity UI are logged in `/var/log/messages`.
+Administrative actions performed through the NethSecurity UI are logged and can be looked up from the **Logs** page or with `ns-logs`, see [Reading logs](#reading-logs).
 For details about administrative users, audit logs, and how to reconstruct administrator activity, see [Administrative users](../users-objects/administrative_users.md).
