@@ -1,6 +1,6 @@
 ---
 title: "Hardware watchdog"
-sidebar_position: 14
+sidebar_position: 15
 ---
 
 # Hardware watchdog
@@ -64,35 +64,22 @@ Install the driver, for example on a PC Engines APU:
     apk update
     apk add kmod-sp5100-tco
 
-Then restart the system:
+Then restart the system. The watchdog starts at boot:
 
     reboot
 
-To activate the watchdog without restarting, run:
-
-    ubus call system watchdog '{"stop":false}'
-
 ## Check the status
 
-Show the watchdog state:
+After the restart, check that the driver created the watchdog device and that the kernel loaded it:
 
-    ubus call system watchdog
+    ls -l /dev/watchdog*
+    dmesg | grep -iE 'wdt|watchdog|tco'
 
-The `status` field is `running` when the watchdog is active. If it is `offline`, no watchdog driver is loaded.
-
-To test that the watchdog restarts the machine, run:
-
-    ubus call system watchdog '{"stop":true}'
-
-The system restarts after about 30 seconds.
+If `/dev/watchdog` is missing, no watchdog driver is loaded: check that the installed driver matches the hardware.
 
 ## Disable the watchdog
 
-To stop the watchdog until the next reboot, run:
-
-    ubus call system watchdog '{"magicclose":true,"stop":true}'
-
-To disable it permanently, remove the driver and restart the system:
+To disable the watchdog, remove the driver and restart the system:
 
     apk del kmod-sp5100-tco
     reboot
@@ -105,6 +92,4 @@ If the system keeps restarting after the driver has been removed, the watchdog m
 
 ## System upgrade
 
-The driver is an extra package: after a system upgrade it is reinstalled automatically, as described in [Restore extra packages](../system/updates.md#restore_extra_packages-section). The reinstall requires Internet access. The watchdog is active again after the next restart, or after running:
-
-    ubus call system watchdog '{"stop":false}'
+The driver is an extra package: after a system upgrade it is reinstalled automatically, as described in [Restore extra packages](../system/updates.md#restore_extra_packages-section). The reinstall requires Internet access. The watchdog is active again after the next restart.
