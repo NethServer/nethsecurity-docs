@@ -275,7 +275,56 @@ uci commit banip
 
 ## Block brute force attacks {#brute_force-section}
 
-When Threat Shield IP is enabled, the system automatically starts checking for brute force attack attempts on firewall services. By default, the monitored services include SSH access and the login to NethSecurity UI. The system detects login attempts and automatically blocks IPs that have failed to enter the correct credentials.
+Starting from NethSecurity 8.9.0, brute force protection is based on [fail2ban](https://github.com/fail2ban/fail2ban). When Threat Shield IP is enabled, fail2ban reads the system log and bans the addresses that fail to log in too many times. Each protected service has its own jail, with its own threshold.
+
+To configure it, open the `Settings` tab of the `Threat shield IP` page and go to the `Block brute force attacks` section:
+
+- `Block brute force attacks`: enables or disables the protection.
+- `Ban time`: how long an address stays banned. The default is 30 minutes.
+- `Protected services`: the services to protect. Each one is a jail, and all of them are enabled by default.
+
+| Protected service | Jail | Detects | Bans after |
+|---|---|---|---|
+| `SSH brute force` | `ns-ssh` | SSH login failures and disconnections before login | 3 failures in 10 minutes |
+| `Web UI brute force` | `ns-webui` | Web interface and API login failures | 8 failures in 1 hour |
+| `OpenVPN brute force` | `ns-openvpn` | OpenVPN Road Warrior authentication and TLS handshake failures | 6 failures in 10 minutes |
+| `Reverse proxy login failures` | `ns-proxy-auth` | Reverse proxy 403 responses and Basic authentication 401 responses | 6 failures in 10 minutes |
+| `Web scan` | `ns-proxy-scan` | Reverse proxy and web interface 404 responses, static files excluded | 20 failures in 2 minutes |
+
+A ban drops all the traffic from that address, both towards the firewall and forwarded to other hosts. Bans survive firewall reloads. With [persistent storage](../system/storage.md) they also survive a reboot, otherwise they are lost.
+
+These addresses are never banned:
+
+- the loopback addresses
+- the static networks of the non-WAN interfaces, so login failures from your local networks are never blocked
+- the firewall's own addresses
+- the addresses in the [local allowlist](#local_allowlist-section) and in the [allowlist feeds](#allowlist_feeds-section)
+
+Every new ban is also sent to Nethesis, see [Nethesis community blocklist](#nethesis_community-section). On a [high availability](../high-availability/ha_overview_features_limitations.md) cluster, fail2ban runs only on the primary node.
+
+Banned addresses can be checked and unbanned from the [Brute force bans](#brute_force_bans-section) tab. The same can be done from a root shell of the firewall:
+
+    fail2ban-client status
+    fail2ban-client status ns-webui
+    fail2ban-client unban IP_ADDRESS
+
+fail2ban logs bans, unbans and errors to the system log, not every failed attempt. To see them, search for `fail2ban` in the [Logs](../advanced-cli/logs.md#reading-logs) page or run `ns-logs fail2ban`.
+
+### Brute force bans {#brute_force_bans-section}
+
+The `Brute force bans` tab lists the bans of the brute force protection, the latest first. For each ban it shows:
+
+- `Banned at`: when the address was banned.
+- `IP address`: the banned address.
+- `Reason`: the protected service that triggered the ban.
+- `Status`: `Banned` if the ban has no expiration, `Banned until <date>` if it is still active, `Ban expired` otherwise.
+- `Failures`: the failed attempts that led to the ban.
+
+Use the search field to filter the list. Click **Details** to see the log lines that matched, and **Unban** to remove the ban right away. Click **Refresh** to reload the list.
+
+### NethSecurity 8.8 and older
+
+On NethSecurity 8.8 and older, brute force protection is part of banIP. By default, the monitored services include SSH access and the login to NethSecurity UI. The system detects login attempts and automatically blocks IPs that have failed to enter the correct credentials.
 
 To enable or disable the brute force protection, navigate to the `Block brute force attacks` section in the Threat Shield IP interface, under the `Settings` tab and use the switch to activate or deactivate the feature.
 
@@ -302,14 +351,6 @@ You can perform further actions using the command line; these are the supported 
 - Unban an IP address: `nft delete element inet banIP blocklistv4 { IP_ADDRESS }`
 
 Bear in mind that you need to specify the correct blocklist in commands when prompted (`blocklistv4` for IPv4, `blocklistv6` for IPv6).
-
-### Brute force bans {#brute_force_bans-section}
-
-The `Brute force bans` tab lists the IP addresses banned by the brute force protection. The status of each ban is one of:
-
-- `Banned`: the ban has no expiration.
-- `Banned until <date>`: the ban expires at the shown date.
-- `Ban expired`: the ban is no longer active.
 
 ### Block DoS
 
