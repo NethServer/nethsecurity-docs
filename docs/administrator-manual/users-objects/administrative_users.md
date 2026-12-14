@@ -25,22 +25,27 @@ The following operations are reserved to `root`:
 |---|---|---|
 | Create, edit or delete administrative users, or grant and remove the administrator role | Yes | No |
 | Delete a local database that contains administrative users | Yes | No |
-| Change the password of another account, including `root` | Yes | No, only their own |
+| Change the password of `root` or of another administrative user | Yes | No, only their own |
 | Change SSH settings and keys | Yes | No |
 | Download a backup, encrypted or not | Yes | No |
 | Restore a backup from a file | Yes | No |
 | Set or remove the backup passphrase | Yes | No |
 | Run a cloud backup and restore a cloud backup | Yes | Yes |
+| Download or delete a cloud backup | Yes | No |
 | Update the system from the Nethesis repositories | Yes | Yes |
 | Install a manually uploaded image | Yes | No |
 | Migrate from NethServer 7 | Yes | No |
 | Manage non-administrative users and the rest of the configuration | Yes | Yes |
 
+Administrative users can still change the password of non-administrative users.
+
+The account of the [NethSecurity Controller](../system/controller.md) and the remote support account (`nethsupport`) have the same permissions as `root`, except that the Controller can't change SSH settings and keys.
+
 All actions, including denied ones, are logged: see [Administrative activity logging](#admin_logging-section).
 
 Only `root` can log in through SSH. Administrative users have no system account, so they cannot access the shell.
 
-The username `root` and the names of other system accounts are reserved and cannot be used for local users.
+The usernames `root`, `nethsupport` and the username of the Controller account are reserved and cannot be used for local users.
 
 ### Sessions and 2FA of removed administrators
 
@@ -57,7 +62,7 @@ The dashboard warns `root` when:
 - `root` still uses the default password;
 - no administrative user exists besides `root`.
 
-Both warnings disappear as soon as the condition is fixed. Create a personal administrative account for each operator and keep `root` for recovery operations.
+Both warnings disappear as soon as the condition is fixed. The second one can also be hidden with **Don't show again**. Create a personal administrative account for each operator and keep `root` for recovery operations.
 
 ## Creating administrative users
 

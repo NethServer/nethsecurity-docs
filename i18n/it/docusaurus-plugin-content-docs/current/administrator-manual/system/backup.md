@@ -13,7 +13,7 @@ Il backup include tutti i file di configurazione rilevanti e anche l'elenco dei 
 
 :::note
 
-Solo `root` può scaricare un backup, ripristinare un backup da file e configurare o rimuovere la passphrase. Gli utenti amministrativi possono eseguire un backup cloud e ripristinare un backup cloud. Vedere [Ruoli e permessi](../users-objects/administrative_users.md#admin_roles-section).
+Solo `root` può scaricare un backup, ripristinare un backup da file e configurare o rimuovere la passphrase. Gli utenti amministrativi possono eseguire un backup cloud e ripristinare un backup cloud, ma non possono scaricarlo né eliminarlo. Vedere [Ruoli e permessi](../users-objects/administrative_users.md#admin_roles-section).
 
 :::
 

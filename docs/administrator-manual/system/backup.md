@@ -13,7 +13,7 @@ The backup includes all relevant configuration files and also the list of extra 
 
 :::note
 
-Only `root` can download a backup, restore a backup from a file and configure or remove the passphrase. Administrative users can run a cloud backup and restore a cloud backup. See [Roles and permissions](../users-objects/administrative_users.md#admin_roles-section).
+Only `root` can download a backup, restore a backup from a file and configure or remove the passphrase. Administrative users can run a cloud backup and restore a cloud backup, but can't download or delete one. See [Roles and permissions](../users-objects/administrative_users.md#admin_roles-section).
 
 :::
 

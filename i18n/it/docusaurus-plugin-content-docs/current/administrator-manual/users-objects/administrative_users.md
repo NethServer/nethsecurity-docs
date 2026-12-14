@@ -25,22 +25,27 @@ Le seguenti operazioni sono riservate a `root`:
 |---|---|---|
 | Creare, modificare o eliminare utenti amministrativi, o assegnare e rimuovere il ruolo di amministratore | Sì | No |
 | Eliminare un database locale che contiene utenti amministrativi | Sì | No |
-| Cambiare la password di un altro account, incluso `root` | Sì | No, solo la propria |
+| Cambiare la password di `root` o di un altro utente amministrativo | Sì | No, solo la propria |
 | Modificare le impostazioni e le chiavi SSH | Sì | No |
 | Scaricare un backup, cifrato o no | Sì | No |
 | Ripristinare un backup da file | Sì | No |
 | Impostare o rimuovere la passphrase dei backup | Sì | No |
 | Eseguire un backup cloud e ripristinare un backup cloud | Sì | Sì |
+| Scaricare o eliminare un backup cloud | Sì | No |
 | Aggiornare il sistema dai repository Nethesis | Sì | Sì |
 | Installare un'immagine caricata manualmente | Sì | No |
 | Migrare da NethServer 7 | Sì | No |
 | Gestire gli utenti non amministrativi e il resto della configurazione | Sì | Sì |
 
+Gli utenti amministrativi possono comunque cambiare la password degli utenti non amministrativi.
+
+L'account del [NethSecurity Controller](../system/controller.md) e l'account del supporto remoto (`nethsupport`) hanno gli stessi permessi di `root`, tranne che il Controller non può modificare le impostazioni e le chiavi SSH.
+
 Tutte le azioni, incluse quelle negate, vengono registrate: vedere [Registro delle attività amministrative](#admin_logging-section).
 
 Solo `root` può accedere tramite SSH. Gli utenti amministrativi non hanno un account di sistema, quindi non possono accedere alla shell.
 
-Il nome utente `root` e i nomi degli altri account di sistema sono riservati e non possono essere usati per gli utenti locali.
+I nomi utente `root`, `nethsupport` e il nome utente dell'account del Controller sono riservati e non possono essere usati per gli utenti locali.
 
 ### Sessioni e 2FA degli amministratori rimossi
 
@@ -57,7 +62,7 @@ La dashboard avvisa `root` quando:
 - `root` usa ancora la password predefinita;
 - non esiste nessun utente amministrativo oltre a `root`.
 
-Entrambi gli avvisi scompaiono non appena la condizione viene risolta. Creare un account amministrativo personale per ogni operatore e tenere `root` per le operazioni di ripristino.
+Entrambi gli avvisi scompaiono non appena la condizione viene risolta. Il secondo si può anche nascondere con **Non mostrare più**. Creare un account amministrativo personale per ogni operatore e tenere `root` per le operazioni di ripristino.
 
 ## Creazione degli utenti amministrativi
 
