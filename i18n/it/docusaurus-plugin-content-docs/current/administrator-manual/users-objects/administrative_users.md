@@ -5,32 +5,70 @@ sidebar_position: 2
 
 # Utenti amministrativi {#administrative_users-section}
 
-NethSecurity consente di assegnare agli utenti locali l'accesso amministrativo all'interfaccia web. Gli utenti amministrativi devono essere account personali assegnati a singoli operatori, in modo che le azioni possano essere attribuite a un utente specifico nei log.
+NethSecurity consente di assegnare agli utenti locali l'accesso amministrativo all'interfaccia web.
 
-## Tipi di account amministrativi
+Ogni operatore deve usare un utente amministrativo personale per il lavoro quotidiano, in modo che ogni azione possa essere attribuita a una persona specifica nei log. Non condividere gli account amministrativi tra più operatori.
 
-NethSecurity utilizza i seguenti tipi di account amministrativi:
+L'account `root` è riservato alle operazioni di emergenza e ripristino, e alle poche attività che solo `root` può eseguire, come la gestione degli utenti amministrativi. Non usarlo per le attività amministrative ordinarie.
 
-- `root`: account di sistema locale. Deve essere riservato alle operazioni di emergenza o ripristino quando possibile.
-- **Utenti amministrativi**: utenti locali con l'opzione **Utente amministratore** abilitata. Possono accedere all'interfaccia NethSecurity ed eseguire operazioni amministrative.
+## Ruoli e permessi {#admin_roles-section}
+
+NethSecurity ha tre tipi di account:
+
+- `root`: l'account di sistema locale, con il pieno controllo dell'unità.
+- **Utenti amministrativi**: utenti locali con l'opzione **Utente amministratore** abilitata. Accedono all'interfaccia NethSecurity con un account personale e gestiscono il firewall, ma non possono gestire altri amministratori né eseguire operazioni che darebbero loro gli stessi poteri di `root`.
 - **Utenti non amministrativi**: utenti locali o remoti utilizzati per servizi come VPN o autenticazione, senza accesso all'interfaccia NethSecurity.
 
-:::note
+Le seguenti operazioni sono riservate a `root`:
 
-L'accesso amministrativo deve essere concesso solo a operatori di fiducia.
+| Operazione | `root` | Utenti amministrativi |
+|---|---|---|
+| Creare, modificare o eliminare utenti amministrativi, o assegnare e rimuovere il ruolo di amministratore | Sì | No |
+| Eliminare un database locale che contiene utenti amministrativi | Sì | No |
+| Cambiare la password di un altro account, incluso `root` | Sì | No, solo la propria |
+| Modificare le impostazioni e le chiavi SSH | Sì | No |
+| Scaricare un backup, cifrato o no | Sì | No |
+| Ripristinare un backup da file | Sì | No |
+| Impostare o rimuovere la passphrase dei backup | Sì | No |
+| Eseguire un backup cloud e ripristinare un backup cloud | Sì | Sì |
+| Aggiornare il sistema dai repository Nethesis | Sì | Sì |
+| Installare un'immagine caricata manualmente | Sì | No |
+| Migrare da NethServer 7 | Sì | No |
+| Gestire gli utenti non amministrativi e il resto della configurazione | Sì | Sì |
 
-:::
+Tutte le azioni, incluse quelle negate, vengono registrate: vedere [Registro delle attività amministrative](#admin_logging-section).
+
+Solo `root` può accedere tramite SSH. Gli utenti amministrativi non hanno un account di sistema, quindi non possono accedere alla shell.
+
+Il nome utente `root` e i nomi degli altri account di sistema sono riservati e non possono essere usati per gli utenti locali.
+
+### Sessioni e 2FA degli amministratori rimossi
+
+Quando un utente amministrativo viene eliminato, o l'opzione **Utente amministratore** viene disabilitata, tutte le sue sessioni attive vengono chiuse non appena le modifiche vengono applicate. L'utente viene disconnesso immediatamente e non può più usare l'interfaccia né le API.
+
+Allo stesso tempo viene eliminata la configurazione 2FA dell'utente: se l'utente torna amministratore, la 2FA va configurata da zero.
+
+Cambiare la password di un utente amministrativo non chiude le sue sessioni attive. Per disconnettere subito un operatore, eliminare l'utente o disabilitare l'opzione **Utente amministratore**.
+
+### Avvisi nella dashboard
+
+La dashboard avvisa `root` quando:
+
+- `root` usa ancora la password predefinita;
+- non esiste nessun utente amministrativo oltre a `root`.
+
+Entrambi gli avvisi scompaiono non appena la condizione viene risolta. Creare un account amministrativo personale per ogni operatore e tenere `root` per le operazioni di ripristino.
 
 ## Creazione degli utenti amministrativi
 
 Gli utenti amministrativi vengono creati dal database utenti locale.
 
-Per creare un utente amministrativo:
+Per creare un utente amministrativo, accedi come `root`:
 
 1. Crea un utente locale.
 2. Imposta una password per l'utente.
 3. Abilita l'opzione **Utente amministratore**.
-4. Salva la configurazione.
+4. Salva e applica la configurazione.
 
 Per informazioni generali sui database utenti locali e remoti, vedere [Database utenti](./users_databases.md).
 
@@ -80,18 +118,9 @@ printf '0' > "${SECRETS_DIR}/${USERNAME}/status"
 ```
 
 Dopo questi comandi l'utente può accedere con sola password. La 2FA può essere riabilitata in qualsiasi momento dall'interfaccia web.
+Solo `root` può accedere alla shell, quindi gli utenti amministrativi non possono recuperare il proprio account via SSH: `root` deve eseguire i comandi sopra per loro conto.
 
-:::note
-
-Solo l'account `root` ha accesso SSH per impostazione predefinita. Gli amministratori non-root non possono essere recuperati via SSH dall'utente interessato; è necessaria una sessione `root` esistente per eseguire i comandi sopra per loro conto.
-
-:::
-
-## Accesso root e di emergenza
-
-L'account `root` è il principale account di sistema locale. Deve essere trattato come account di emergenza o ripristino e non usato per le attività amministrative ordinarie quando sono disponibili account personali. Usa account amministrativi personali per le operazioni quotidiane, così le azioni possono essere attribuite ai singoli utenti nei log.
-
-## Registro delle attività amministrative
+## Registro delle attività amministrative {#admin_logging-section}
 
 NethSecurity registra le attività amministrative eseguite tramite l'interfaccia web in `/var/log/messages`. I log amministrativi supportano la risoluzione dei problemi, l'analisi degli incidenti e la ricostruzione dell'audit.
 
@@ -111,6 +140,7 @@ I log amministrativi consentono di rispondere a domande come:
 - quali aree di configurazione sono state modificate;
 - quali valori sono stati inviati;
 - se una modifica è stata committata;
+- se un'operazione è stata negata;
 - se l'azione è stata seguita da errori di servizio o eventi di sicurezza.
 
 Esempio di evento di accesso per l'utente `goofy`:
@@ -131,6 +161,15 @@ Esempio di azione eseguita dall'utente `goofy`:
 ```bash
 Jun 21 09:43:19 NethSec nethsecurity-api[5376]: nethsecurity_api 2024/06/21 09:43:19 middleware.go:170: [INFO][AUTH] authorization success for user goofy. POST /api/ubus/call {"path":"ns.dashboard","method":"service-status","payload":{"service":"internet"}}
 ```
+
+Esempio di operazione negata all'utente `goofy`, che ha tentato di eliminare l'utente amministrativo `donald`:
+
+```bash
+Nov 24 14:35:55 NethSec nethsecurity-api[6091]: [AUTH] authorization success for user goofy. POST /api/ubus/call {"path":"ns.users","method":"delete-local-user","payload":{"name":"donald","database":"main"}}
+Nov 24 14:35:55 NethSec nethsecurity-api[6091]: [UBUS][RESPONSE] ubus application error: Message='forbidden', Data='{"error":"forbidden"}'
+```
+
+La riga `forbidden` non contiene il nome utente: si riferisce alla richiesta registrata subito prima.
 
 ## Raccomandazioni per audit e conformità
 
@@ -153,7 +192,7 @@ I log di NethSecurity supportano la ricostruzione dell'audit e l'analisi degli i
 
 ## Limitazioni attuali
 
-- NethSecurity non fornisce attualmente un modello RBAC locale completo per gli amministratori web.
+- NethSecurity non fornisce attualmente un modello RBAC locale completo per gli amministratori web: gli utenti amministrativi possono modificare qualsiasi parte della configurazione, tranne le operazioni riservate a `root`.
 - Un ruolo amministratore locale in sola lettura non è attualmente disponibile.
 - Gli utenti amministrativi devono quindi essere assegnati solo a operatori di fiducia.
 - Alcune voci di log potrebbero richiedere la correlazione con i log di commit della configurazione o i log di servizi correlati.

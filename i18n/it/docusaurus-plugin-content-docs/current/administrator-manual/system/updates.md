@@ -26,7 +26,8 @@ Questo tipo di aggiornamento riavvierà il dispositivo (che quindi non sarà rag
 
 Se è disponibile una nuova versione, l'interfaccia utente visualizzerà un banner informativo e un pulsante dedicato **Aggiorna Sistema** che ti permetterà di eseguire l'aggiornamento.
 
-In alternativa, è sempre possibile caricare manualmente un'immagine compatibile utilizzando il pulsante **Aggiorna con file immagine** e procedere con l'aggiornamento.
+In alternativa, `root` può caricare manualmente un'immagine compatibile utilizzando il pulsante **Aggiorna con file immagine** e procedere con l'aggiornamento.
+Gli utenti amministrativi possono comunque aggiornare il sistema dai repository ufficiali Nethesis utilizzando il pulsante **Aggiorna Sistema**.
 
 **Aggiornamento da riga di comando**
 

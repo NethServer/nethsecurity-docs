@@ -184,7 +184,10 @@ Per informazioni sugli account amministrativi, l'autenticazione a due fattori (2
 
 ## SSH
 
-Per impostazione predefinita, il sistema accetta connessioni SSH sulla porta standard 22 dalla rete interna (LAN). L'accesso root è abilitato usando la password predefinita. Per consentire l'accesso SSH da Internet (WAN), è necessario aggiungere una regola di ingresso firewall per la porta di ascolto del server.
+Per impostazione predefinita, il sistema accetta connessioni SSH sulla porta standard 22 dalla rete interna (LAN). L'accesso root è abilitato usando la password predefinita.
+Per consentire l'accesso SSH da Internet (WAN), è necessario aggiungere una regola di ingresso firewall per la porta di ascolto del server.
+
+Solo `root` può accedere tramite SSH: gli utenti amministrativi non hanno accesso alla shell. Le impostazioni e le chiavi SSH nell'interfaccia NethSecurity possono essere modificate solo da `root`.
 
 Da una macchina Linux, usa il seguente comando:
 
