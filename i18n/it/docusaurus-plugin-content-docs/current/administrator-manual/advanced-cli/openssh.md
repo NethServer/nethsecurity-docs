@@ -96,6 +96,7 @@ Poi applicarlo:
 
 ``` bash
 /usr/libexec/ts-fail2ban
+/etc/init.d/fail2ban restart
 ```
 
 La regola funziona solo quando la protezione brute force è attiva, e viene
