@@ -59,7 +59,8 @@ Se necessario, puoi anche personalizzare alcune opzioni avanzate:
 - `Compression`: comprimi il traffico del tunnel OpenVPN per risparmiare larghezza di banda. Tuttavia, ora è un'opzione meno utile e, in alcuni casi, può essere dannosa. È altamente consigliabile lasciarla disabilitata. Quando questa opzione viene modificata, è necessario scaricare di nuovo la configurazione del client.
 - `Digest`: il digest autentica i pacchetti del canale dati (SHA 256 predefinito)
 - `Cipher`: cifra di crittografia utilizzata (AES-256-GCM predefinito)
-- `Enforce a minimum TLS version`: consente la connessione solo per i client che utilizzano una versione TLS uguale o superiore a quella specificata.
+- `Enforce a minimum TLS version`: consente la connessione solo per i client che utilizzano una versione TLS uguale o superiore a quella specificata. Le nuove istanze richiedono TLS 1.3, vedi [Impostazioni predefinite post-quantistiche](#post-quantum-defaults).
+- `Data Channel Offload (DCO)`: elabora il traffico VPN nel kernel, vedi [Data Channel Offload](#dco-section).
 - `Custom DHCP options`: passa opzioni DHCP specifiche al client (ad es. DOMAIN, DNS, WINS e così via)
 
 #### Opzioni DHCP
@@ -180,6 +181,26 @@ Questa operazione genererà un nuovo certificato CA, così come nuovi certificat
 Quando il certificato CA è scaduto, l'unico modo per ripristinare la connessione è generare un nuovo PKI e importare la nuova configurazione del client sul lato client. Se i certificati client e server sono ancora validi (ad esempio, hai rigenerato il certificato client utilizzando l'opzione **Regenerate certificate** e rinnovato il certificato del server utilizzando l'opzione **Renew server certificate** sopra) ma il certificato CA è scaduto, la connessione non verrà ripristinata finché non verrà generato un nuovo certificato CA e non verrà importata la nuova configurazione del client sul lato client. Pertanto, se il tuo client non riesce più a connettersi al server a causa della scadenza del certificato, assicurati di controllare quale certificato è scaduto e seguire la procedura corretta per ripristinare la connessione.
 
 :::
+
+## Impostazioni predefinite post-quantistiche {#post-quantum-defaults}
+
+Dalla versione 8.9.0 di NethSecurity, le nuove istanze usano uno scambio di chiavi ibrido post-quantistico (`X25519MLKEM768`), richiedono TLS 1.3 e usano certificati RSA 4096. I client con OpenVPN 2.7 o successivo usano lo scambio di chiavi post-quantistico, i client meno recenti si connettono comunque con uno classico.
+
+I client senza TLS 1.3 non possono connettersi: per loro, imposta `Enforce a minimum TLS version` a `1.2`. Le istanze create con versioni precedenti mantengono le loro impostazioni dopo l'aggiornamento. Per i dettagli, vedi [Crittografia post-quantistica](../security/post_quantum.md#vpn-openvpn).
+
+## Data Channel Offload (DCO) {#dco-section}
+
+Data Channel Offload (DCO) sposta la cifratura del traffico VPN dal processo OpenVPN al kernel Linux. I pacchetti non passano più avanti e indietro tra il kernel e OpenVPN, quindi l'istanza raggiunge un throughput maggiore usando meno CPU.
+
+Dalla versione 8.9.0 di NethSecurity, DCO è abilitato sulle nuove istanze. Le istanze create con versioni precedenti lo mantengono disabilitato dopo l'aggiornamento.
+
+Per abilitarlo o disabilitarlo, modifica l'istanza e usa l'interruttore `Data Channel Offload (DCO)` in `Impostazioni avanzate`. Disabilitalo solo per risolvere problemi di connessione. Da riga di comando:
+
+    uci set openvpn.ns_<name>.disable_dco='1'
+    uci commit openvpn.ns_<name>
+    /etc/init.d/openvpn restart ns_<name>
+
+Imposta `disable_dco` a `0` per abilitarlo di nuovo.
 
 ## Problema MTU e frammentazione dei pacchetti
 

@@ -61,7 +61,8 @@ If needed, you can also customize some advanced options:
 - `Compression`: compress the OpenVPN tunnel traffic to save bandwidth. However, it is now a less useful option and, in some cases, can be detrimental. It is highly recommended to leave it disabled. When this option is modified, it is necessary to download the client configuration again.
 - `Digest`: the digest authenticates data channel packets (default SHA 256)
 - `Cipher`: encryption cipher used (default AES-256-GCM)
-- `Enforce a minimum TLS version`: allows connection only for clients using a TLS version equal to or greater than the one specified.
+- `Enforce a minimum TLS version`: allows connection only for clients using a TLS version equal to or greater than the one specified. New instances require TLS 1.3, see [Post-quantum defaults](#post-quantum-defaults).
+- `Data Channel Offload (DCO)`: processes the VPN traffic in the kernel, see [Data Channel Offload](#dco-section).
 - `Custom DHCP options`: pass specific DHCP options to the client (e.g. DOMAIN, DNS, WINS and so on)
 
 #### DHCP options
@@ -182,6 +183,26 @@ This operation will generate a new CA certificate, as well as new server and cli
 When the CA certificate has expired, the only way to restore the connection is to generate a new PKI and import the new client configuration on the client side. If the client and server certificates are still valid (for example, you regenerated the client certificate using the **Regenerate certificate** option and renewed the server certificate using the **Renew server certificate** option above) but the CA certificate has expired, the connection will not be restored until a new CA certificate is generated and the new client configuration is imported on the client side. Therefore, if your client can no longer connect to the server due to certificate expiration, make sure to check which certificate has expired and follow the correct procedure to restore the connection.
 
 :::
+
+## Post-quantum defaults {#post-quantum-defaults}
+
+From NethSecurity 8.9.0, new instances use a hybrid post-quantum key exchange (`X25519MLKEM768`), require TLS 1.3 and use RSA 4096 certificates. Clients with OpenVPN 2.7 or later use the post-quantum key exchange, older clients still connect with a classic one.
+
+Clients without TLS 1.3 can't connect: for them, set `Enforce a minimum TLS version` to `1.2`. Instances created on earlier versions keep their settings after the update. For details, see [Post-quantum cryptography](../security/post_quantum.md#vpn-openvpn).
+
+## Data Channel Offload (DCO) {#dco-section}
+
+Data Channel Offload (DCO) moves the encryption of the VPN traffic from the OpenVPN process into the Linux kernel. Packets no longer go back and forth between the kernel and OpenVPN, so the instance reaches a higher throughput with less CPU.
+
+From NethSecurity 8.9.0, DCO is enabled on new instances. Instances created on earlier versions keep it disabled after the update.
+
+To enable or disable it, edit the instance and use the `Data Channel Offload (DCO)` toggle under `Advanced settings`. Disable it only to troubleshoot connection issues. From the command line:
+
+    uci set openvpn.ns_<name>.disable_dco='1'
+    uci commit openvpn.ns_<name>
+    /etc/init.d/openvpn restart ns_<name>
+
+Set `disable_dco` to `0` to enable it again.
 
 ## MTU issue and packet fragmentation
 
