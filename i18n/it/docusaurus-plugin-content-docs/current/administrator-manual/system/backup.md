@@ -11,9 +11,16 @@ Accedi alla pagina `Backup & Ripristino` nella sezione `Sistema`, quindi fai cli
 
 Il backup include tutti i file di configurazione rilevanti e anche l'elenco dei pacchetti extra installati dall'utente. L'elenco viene salvato nel file `/etc/backup/installed_packages.txt`.
 
+:::note
+
+Solo `root` può scaricare un backup, ripristinare un backup da file e configurare o rimuovere la passphrase. Gli utenti amministrativi possono eseguire un backup cloud e ripristinare un backup cloud. Vedere [Ruoli e permessi](../users-objects/administrative_users.md#admin_roles-section).
+
+:::
+
 ## Backup
 
-NethSecurity consente la creazione di backup crittografati e non crittografati. Lo scaricamento di un backup non crittografato è sempre possibile facendo clic sul pulsante **Scarica non crittografato**.
+NethSecurity consente la creazione di backup crittografati e non crittografati.
+Solo `root` può scaricare un backup non crittografato facendo clic sul pulsante **Scarica non crittografato**.
 
 Per consentire lo scaricamento di un backup crittografato, prima fai clic sul pulsante **Configura passphrase** e imposta una password complessa. Dopo di ciò, il pulsante **Scarica crittografato** diventerà attivo.
 
@@ -27,7 +34,7 @@ Per disabilitare i backup crittografati, fai clic sul pulsante **Rimuovi passphr
 
 ## Ripristino {#automatic_backup-section}
 
-Il backup può essere ripristinato dalla scheda `Ripristino` all'interno della pagina `Backup & Ripristino`. L'utente può avviare il processo di ripristino facendo clic sul pulsante **Ripristina backup** e caricando il file di backup. Se il backup è crittografato, immetti la passphrase e infine fai clic sul pulsante **Ripristina** per completare il processo.
+Solo `root` può ripristinare un backup da file. Il backup può essere ripristinato dalla scheda `Ripristino` all'interno della pagina `Backup & Ripristino`. L'utente può avviare il processo di ripristino facendo clic sul pulsante **Ripristina backup** e caricando il file di backup. Se il backup è crittografato, immetti la passphrase e infine fai clic sul pulsante **Ripristina** per completare il processo.
 
 Dopo il ripristino il sistema verrà riavviato.
 
@@ -49,11 +56,13 @@ Questa funzione è disponibile solo se il firewall dispone di un abbonamento val
 
 I backup si comportano diversamente nei dispositivi con un [abbonamento](./subscription.md) attivo.
 
-I backup non crittografati possono ancora essere scaricati direttamente dall'interfaccia utente di NethSecurity facendo clic sul pulsante **Scarica non crittografato**.
+`root` può ancora scaricare i backup non crittografati direttamente dall'interfaccia utente di NethSecurity facendo clic sul pulsante **Scarica non crittografato**.
 
 I backup crittografati vengono archiviati nel cloud e integrati con il Nethesis Operation Center: questo approccio semplifica la gestione del backup per i dispositivi basati su abbonamento.
 
 Per ripristinare un backup cloud, scaricalo da my.nethesis.it o my.nethserver.com e caricalo dalla scheda [Ripristino](#automatic_backup-section). Non serve ottenere una nuova chiave di sistema né registrare di nuovo il dispositivo: il backup riporta la registrazione del sistema originale.
+
+Gli utenti amministrativi non possono caricare un file di backup, ma possono ripristinare i backup cloud archiviati su my.nethesis.it o my.nethserver.com direttamente dall'interfaccia utente di NethSecurity.
 
 Per abilitare i backup cloud crittografati, una passphrase deve essere prima configurata facendo clic sul pulsante **Configura passphrase** e impostando una password complessa. Una volta impostata la passphrase, puoi:
 
