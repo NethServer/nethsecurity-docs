@@ -39,6 +39,16 @@ Il sistema si registrerà automaticamente al portale Enterprise o Community corr
 
 Tieni presente che il processo di registrazione richiede una connessione Internet attiva.
 
+## Stato dell'abbonamento
+
+La pagina `Subscription` mostra lo stato di un sistema registrato:
+
+- **Active**: il portale ha confermato un abbonamento valido.
+- **Inactive**: il portale ha segnalato l'abbonamento come scaduto, sospeso o rimosso.
+- **Not verified**: il firewall non ha ancora raggiunto il portale, ad esempio subito dopo un avvio o un aggiornamento dell'immagine senza connessione Internet. Il firewall continua a riprovare e la pagina si aggiorna da sola appena il portale risponde.
+
+Il firewall controlla lo stato all'avvio e ogni 4 ore. Se il portale non è raggiungibile, l'ultimo stato noto viene mantenuto per un massimo di un giorno.
+
 ## Rimuovere l'abbonamento
 
 Quando l'abbonamento scade o alla fine di un periodo di prova, fai clic sul pulsante **Cancel registration**.
