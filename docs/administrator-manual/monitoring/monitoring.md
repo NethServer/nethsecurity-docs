@@ -161,6 +161,24 @@ Changes are applied immediately. To remove a host from the list, click on the de
 
 You can see the latency and packet delivery charts in the `Metrics` page after configuring the hosts.
 
+#### Disk health {#disk_health-section}
+
+From NethSecurity 8.9.0, the image includes `smartctl` and `nvme-cli`, and Telegraf reads the S.M.A.R.T. data of the disks every 5 minutes. The data is stored with the other metrics, and sent to the Controller like them, but the `Metrics` page has no chart or alert for it yet.
+
+The main metrics are:
+
+- `smart_device_health_ok`: `1` when the disk passes its self-assessment, `0` otherwise
+- `smart_device_temp_c`: the disk temperature in Celsius
+- `smart_device_power_on_hours` and `smart_device_power_cycle_count`
+- `smart_device_read_error_rate`
+
+To check a disk from a root shell of the firewall:
+
+    smartctl -H /dev/sda
+    smartctl -a /dev/sda
+    nvme list
+    nvme smart-log /dev/nvme0
+
 ### Alerts {#alert-section}
 
 The alert system prioritizes only those alerts that have the potential to disrupt or compromise the firewall\'s functionality. By focusing on critical indicators, administrators can efficiently address issues that pose a genuine threat to the security and operation of the firewall.

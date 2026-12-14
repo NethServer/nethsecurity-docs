@@ -161,6 +161,24 @@ Le modifiche vengono applicate immediatamente. Per rimuovere un host dall'elenco
 
 Puoi vedere i grafici di latenza e consegna dei pacchetti nella pagina `Metrics` dopo aver configurato gli host.
 
+#### Salute dei dischi {#disk_health-section}
+
+Dalla versione 8.9.0 di NethSecurity, l'immagine include `smartctl` e `nvme-cli`, e Telegraf legge i dati S.M.A.R.T. dei dischi ogni 5 minuti. I dati vengono salvati insieme alle altre metriche, e inviati al Controller come le altre, ma la pagina `Metrics` non ha ancora un grafico o un avviso per questi dati.
+
+Le metriche principali sono:
+
+- `smart_device_health_ok`: `1` quando il disco supera il proprio autotest, `0` altrimenti
+- `smart_device_temp_c`: la temperatura del disco in gradi Celsius
+- `smart_device_power_on_hours` e `smart_device_power_cycle_count`
+- `smart_device_read_error_rate`
+
+Per controllare un disco da una shell root del firewall:
+
+    smartctl -H /dev/sda
+    smartctl -a /dev/sda
+    nvme list
+    nvme smart-log /dev/nvme0
+
 ### Avvisi {#alert-section}
 
 Il sistema di avviso dà priorità solo agli avvisi che hanno il potenziale di interrompere o compromettere la funzionalità del firewall. Concentrandosi su indicatori critici, gli amministratori possono affrontare in modo efficiente i problemi che rappresentano una vera minaccia per la sicurezza e il funzionamento del firewall.
