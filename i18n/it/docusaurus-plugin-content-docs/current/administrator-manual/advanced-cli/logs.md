@@ -21,7 +21,7 @@ NethSecurity può archiviare i log in modi diversi a seconda del tipo di install
 ### Appliance fisiche
 
 Sulle appliance fisiche NethSecurity, **lo storage persistente è configurato automaticamente** e utilizzato per archiviare i log.
-Quando lo storage persistente è disponibile, i log vengono salvati su disco da [Victoria Logs](victoria_logs.md).
+Quando lo storage persistente è disponibile, i log vengono salvati su disco da Victoria Logs, vedere [Consultare i log](#reading-logs).
 
 ### Macchine virtuali
 
@@ -35,6 +35,32 @@ Per i dettagli su come impostare e verificare la configurazione dello storage, v
 Se lo storage persistente non è configurato, i log vengono scritti in una directory temporanea in memoria.
 Questo evita potenziali errori nel file system root in caso di guasto, ma non è adatto alla conservazione a lungo termine.
 I log in memoria sono utili solo per la risoluzione di problemi a breve termine. Per le distribuzioni orientate all'audit, configurare lo storage persistente o l'inoltro remoto dei log.
+
+## Consultare i log {#reading-logs}
+
+Dalla versione 8.9.0, NethSecurity include Victoria Logs di default, sia con sia senza storage persistente. rsyslog gli inoltra ogni riga di log sulla porta 5514 di localhost, ed è da lì che i log si consultano. Usare la pagina **Logs** dell'interfaccia web o il comando `ns-logs`, invece di aprire `/var/log/messages`.
+
+La pagina **Logs** mostra le righe più recenti e carica quelle più vecchie durante lo scorrimento. Le righe si possono filtrare per testo oppure, attivando **LogsQL**, con una query [LogsQL](https://docs.victoriametrics.com/victorialogs/logsql/), e l'intervallo di tempo si può limitare, ad esempio a **Since last boot**.
+
+`ns-logs` funziona come `less`, `tail` e `grep` su `/var/log/messages`. Senza opzioni apre gli ultimi 7 giorni in `less`. Alcuni esempi:
+
+    ns-logs -f                            # segue i nuovi log, come tail -f
+    ns-logs -n 100 dnsmasq                # ultime 100 righe che contengono dnsmasq
+    ns-logs -i error -v DHCPACK           # righe che contengono error, senza distinguere maiuscole, escluse quelle con DHCPACK
+    ns-logs -a banIP -c --per 1d          # numero di righe di banIP al giorno nell'ultima settimana
+    ns-logs --boot -1 -p err              # errori durante l'avvio precedente
+    ns-logs --since 2026-10-01 --until "2026-10-02 12:00"
+    ns-logs --info                        # primo e ultimo log, numero di righe e retention
+
+Eseguire `ns-logs --help` per tutte le opzioni.
+
+### Interfaccia web di Victoria Logs {#victoria-logs-web-ui}
+
+Victoria Logs ha anche una propria interfaccia web, sulla porta 9428 (`/select/vmui`), accessibile solo da localhost. Per raggiungerla senza esporre il servizio, utilizzare il port forwarding SSH:
+
+    ssh -L 9428:127.0.0.1:9428 root@<firewall-ip>
+
+Quindi aprire `http://127.0.0.1:9428/select/vmui` nel browser.
 
 ## Cronologia delle connessioni OpenVPN
 
@@ -193,7 +219,7 @@ I registri vengono ruotati per gestire lo spazio su disco e garantire che i file
 
 ### Rotazione dei registri di archiviazione {#storage-log-rotation-section}
 
-Quando si utilizza l'archiviazione persistente, i registri vengono archiviati da [Victoria Logs](victoria_logs.md) in `/mnt/data/victoria-logs-data` e conservati per 1 anno.
+Quando si utilizza l'archiviazione persistente, i registri vengono archiviati da Victoria Logs in `/mnt/data/victoria-logs-data` e conservati per 1 anno.
 
 Fino alla versione 8.8, i log venivano scritti anche in `/mnt/data/log/messages` e ruotati settimanalmente da `logrotate`. Dalla versione 8.9.0 quel file non viene più scritto né ruotato. I file esistenti restano sul disco e possono essere rimossi con:
 
@@ -201,36 +227,9 @@ Fino alla versione 8.8, i log venivano scritti anche in `/mnt/data/log/messages`
 
 ### Rotazione dei registri in memoria
 
-Se non è presente uno storage persistente, il file di registro `/var/log/messages` viene memorizzato nella RAM e ruotato in base alle dimensioni. Una volta raggiunto un limite predefinito, il registro viene ruotato e compresso per conservare spazio. Il registro ruotato viene salvato come `/var/log/messages.1.gz` in formato gzip. Il sistema conserva solo due versioni del registro: il file attivo e l'ultimo file ruotato e compresso. Dalla versione 1.4.0, per impostazione predefinita, la soglia di rotazione è impostata al 10% del file system tmpfs montato in `/tmp`.
+Il file di registro `/var/log/messages` viene sempre memorizzato nella RAM, anche quando è presente uno storage persistente, e ruotato in base alle dimensioni. Una volta raggiunto un limite predefinito, il registro viene ruotato e compresso per conservare spazio. Il registro ruotato viene salvato come `/var/log/messages.1.gz` in formato gzip. Il sistema conserva solo due versioni del registro: il file attivo e l'ultimo file ruotato e compresso. Dalla versione 1.4.0, per impostazione predefinita, la soglia di rotazione è impostata al 10% del file system tmpfs montato in `/tmp`, con un minimo di 50 MB.
 
-Lo script `ns-log-size` gestisce le dimensioni di rotazione dei registri per il servizio Rsyslog. Consente di **ottenere** e **impostare** le dimensioni di rotazione definite in byte per il file `/var/log/messages`.
-
-- **Ottenere la dimensione corrente**: recupera la dimensione di rotazione corrente in byte.
-- **Impostare una nuova dimensione**: modifica la dimensione di rotazione su un valore specificato (minimo 52428800 byte, ossia 50 MB).
-- **Sicurezza della configurazione**: se la dimensione specificata è inferiore alla soglia minima, lo script avverte l'utente e non apporta modifiche.
-
-#### Utilizzo
-
-Per utilizzare lo script:
-
-    ns-log-size {get|set <size>}
-
-- **get**: restituisce la dimensione di rotazione corrente in byte.
-- **set \<size\>**: imposta la dimensione di rotazione al valore specificato (in byte).
-
-##### Esempio
-
-Per ottenere la dimensione di rotazione corrente:
-
-    ns-log-size get
-
-Per impostare una nuova dimensione a 104857600 byte (100 MB):
-
-    ns-log-size set 104857600
-
-Il servizio rsyslog viene riavviato automaticamente dopo l'impostazione della dimensione.
-
-Tutte le modifiche vengono scritte direttamente nel file di configurazione Rsyslog `/etc/rsyslog.conf`.
+Senza storage persistente, Victoria Logs mantiene i dati in RAM in `/var/lib/victoria-logs-data`, per 7 giorni e fino a 50 MB.
 
 ## Raccomandazioni per audit e conformità
 
@@ -251,5 +250,5 @@ Lo storage locale persistente fornisce informazioni storiche utili, ma per requi
 
 ## Informazioni correlate
 
-Le azioni amministrative eseguite tramite l'interfaccia NethSecurity vengono registrate in `/var/log/messages`.
+Le azioni amministrative eseguite tramite l'interfaccia NethSecurity vengono registrate e si possono consultare dalla pagina **Logs** o con `ns-logs`, vedere [Consultare i log](#reading-logs).
 Per i dettagli sugli utenti amministrativi, i log di audit e come ricostruire l'attività degli amministratori, vedere [Utenti amministrativi](../users-objects/administrative_users.md).
