@@ -41,6 +41,12 @@ In questo scenario il server autenticherà i client utilizzando certificati TLS 
 
 In una topologia `p2p`, l'amministratore deve configurare un server per ogni client; in questo scenario l'unico metodo di autenticazione supportato è PSK (Pre-Shared Key).
 
+:::warning
+
+La topologia `p2p` è deprecata da OpenVPN e verrà rimossa in una versione futura. Dalla versione 8.9.0 di NethSecurity non può essere usata per i nuovi tunnel server. I tunnel server esistenti e i tunnel client continuano a funzionare: spostali sulla topologia `subnet`, poi importa la nuova configurazione nei client.
+
+:::
+
 - assicurarsi di scambiare la PSK utilizzando un canale sicuro (come SSH o HTTPS)
 - l'amministratore deve selezionare un IP per entrambi gli endpoint
 - le route alle reti remote devono essere configurate su ogni endpoint
@@ -54,7 +60,28 @@ L'interfaccia web consente la configurazione di funzionalità avanzate come:
 - `Compression`: se abilitata, i dati da inviare tramite il tunnel VPN verranno compressi. Questa opzione è disabilitata per impostazione predefinita per motivi di sicurezza. La compressione è raramente essenziale al giorno d'oggi, poiché il traffico Internet è tipicamente già altamente compresso e ottimizzato
 - `Digest`: l'algoritmo di digest utilizzato per trasformare un blocco di dati arbitrariamente grande in un output di dimensione fissa. Se non esplicitamente selezionato, il server e il client tenteranno di negoziare il miglior digest disponibile su entrambi i lati
 - `Cipher`: l'algoritmo crittografico utilizzato per crittografare tutto il traffico. Se non esplicitamente selezionato, il server e il client tenteranno di negoziare il miglior cipher disponibile su entrambi i lati
-- `Enforce a minimum TLS version`: consente di scegliere una versione minima di TLS; in questo caso, le connessioni saranno consentite solo dai dispositivi che utilizzano una versione maggiore o uguale a quella selezionata
+- `Enforce a minimum TLS version`: consente di scegliere una versione minima di TLS; in questo caso, le connessioni saranno consentite solo dai dispositivi che utilizzano una versione maggiore o uguale a quella selezionata. I nuovi tunnel richiedono TLS 1.3, vedi [Impostazioni predefinite post-quantistiche](#post-quantum-defaults)
+- `Data Channel Offload (DCO)`: elabora il traffico VPN nel kernel, vedi [Data Channel Offload](#dco-section)
+
+## Impostazioni predefinite post-quantistiche {#post-quantum-defaults}
+
+Dalla versione 8.9.0 di NethSecurity, i nuovi tunnel usano uno scambio di chiavi ibrido post-quantistico (`X25519MLKEM768`), richiedono TLS 1.3 e usano certificati RSA 4096. Entrambi i lati usano lo scambio di chiavi post-quantistico quando hanno OpenVPN 2.7 o successivo, altrimenti ripiegano su uno classico.
+
+Se l'altro lato non supporta TLS 1.3, come NethServer 7, imposta `Enforce a minimum TLS version` a `1.2`. I tunnel creati con versioni precedenti mantengono le loro impostazioni dopo l'aggiornamento. Per i dettagli, vedi [Crittografia post-quantistica](../security/post_quantum.md#vpn-openvpn).
+
+## Data Channel Offload (DCO) {#dco-section}
+
+Data Channel Offload (DCO) sposta la cifratura del traffico VPN dal processo OpenVPN al kernel Linux. I pacchetti non passano più avanti e indietro tra il kernel e OpenVPN, quindi il tunnel raggiunge un throughput maggiore usando meno CPU.
+
+Dalla versione 8.9.0 di NethSecurity, DCO è abilitato sui nuovi tunnel. I tunnel creati con versioni precedenti lo mantengono disabilitato dopo l'aggiornamento.
+
+Per abilitarlo o disabilitarlo, modifica il tunnel e usa l'interruttore `Data Channel Offload (DCO)` in `Impostazioni avanzate`. Disabilitalo solo per risolvere problemi di connessione. Da riga di comando:
+
+    uci set openvpn.ns_<name>.disable_dco='1'
+    uci commit openvpn.ns_<name>
+    /etc/init.d/openvpn restart ns_<name>
+
+Imposta `disable_dco` a `0` per abilitarlo di nuovo.
 
 ## Tunnel OpenVPN multipli
 

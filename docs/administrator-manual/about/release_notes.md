@@ -28,7 +28,7 @@ New installations no longer allow access to the web interface on port 9090 from 
 - Logs: VictoriaLogs is now the default long-term log storage. It keeps its data on the persistent storage. rsyslog no longer writes logs to `/mnt/data`, and logrotate is no longer scheduled.
 - Logs: kernel boot messages are now written to `/var/log/messages`.
 - Disk monitoring: the `smartctl` and `nvme-cli` tools are included in the image, and Telegraf collects the disk health status.
-- OpenVPN: data channel offload (DCO) is enabled by default, for better performance.
+- OpenVPN: [Data Channel Offload (DCO)](../vpn/openvpn_roadwarrior.md#dco-section) is enabled on new Road Warrior instances and tunnels, for better performance. Existing ones keep it disabled and can enable it from the web interface.
 - The ulogd package is included in the image. It is installed but not running.
 - Administrators: `root` is the only account that can manage administrators, SSH settings, backup downloads and restores from file, image uploads and the NethServer 7 migration ([roles and permissions](../users-objects/administrative_users.md#admin_roles-section)).
 - Threat Shield IP: custom allowlists and blocklists downloaded from your own URLs, and a free collective defense list for registered firewalls ([Threat Shield IP](../security/threat_shield_ip.md)).

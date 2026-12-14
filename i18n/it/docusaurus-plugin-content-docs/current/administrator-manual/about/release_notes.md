@@ -28,7 +28,7 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - Log: VictoriaLogs è ora l'archivio predefinito dei log a lungo termine. Conserva i dati sull'archiviazione persistente. rsyslog non scrive più i log in `/mnt/data`, e logrotate non viene più pianificato.
 - Log: i messaggi del kernel all'avvio vengono ora scritti in `/var/log/messages`.
 - Monitoraggio dei dischi: gli strumenti `smartctl` e `nvme-cli` sono inclusi nell'immagine, e Telegraf raccoglie lo stato di salute dei dischi.
-- OpenVPN: il data channel offload (DCO) è abilitato per impostazione predefinita, per prestazioni migliori.
+- OpenVPN: il [Data Channel Offload (DCO)](../vpn/openvpn_roadwarrior.md#dco-section) è abilitato sulle nuove istanze Road Warrior e sui nuovi tunnel, per prestazioni migliori. Quelli esistenti lo mantengono disabilitato e possono abilitarlo dall'interfaccia web.
 - Il pacchetto ulogd è incluso nell'immagine. È installato ma non in esecuzione.
 - Amministratori: `root` è l'unico account che può gestire gli amministratori, le impostazioni SSH, il download dei backup e il ripristino da file, il caricamento di immagini e la migrazione da NethServer 7 ([ruoli e permessi](../users-objects/administrative_users.md#admin_roles-section)).
 - Threat Shield IP: allowlist e blocklist personalizzate scaricate dai propri URL, e una lista gratuita di difesa collettiva per i firewall registrati ([Threat Shield IP](../security/threat_shield_ip.md)).
