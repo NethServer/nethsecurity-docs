@@ -85,6 +85,8 @@ PPPoE (Point-to-Point Protocol over Ethernet) connects the server to Internet th
 
 Inside the network interface window, choose the wan zone then, select the `PPPoE` protocol. Then fill all required fields like `Username` and `Password`.
 
+The `wan` zone clamps the TCP MSS to the MTU of the interface by default (`mtu_fix` option), so the smaller MTU of PPPoE links does not require any extra configuration.
+
 ### PPPoE with DHCPv6-PD
 
 DHCPv6 Prefix Delegation (DHCPv6-DP) automates the assignment of IPv6 prefixes from your internet service provider (ISP). It eliminates the need for manual configuration or Network Address Translation (NAT), simplifying IPv6 deployment.

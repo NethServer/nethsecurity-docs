@@ -36,6 +36,18 @@ To create a WireGuard server, click on **Add server**, then fill the form with t
 Under advanced settings, it\'s possible to configure additional options:
 
 - `MTU`: to manually set the MTU of the WireGuard interface
+
+:::note
+
+Starting from NethSecurity 8.9.0, the firewall zone created for a new WireGuard server, tunnel or imported configuration clamps the TCP MSS to the MTU of the interface (`mtu_fix` option). This avoids transfers that stall when the path MTU discovery fails. Existing WireGuard zones are not changed, not even when you edit the server or the tunnel. To enable it on an existing zone, run these commands, replacing `<zone>` with the name of the zone section of the WireGuard interface (use `uci show firewall | grep -B3 -A8 wg` to find it):
+
+```
+uci set firewall.<zone>.mtu_fix='1'
+uci commit firewall
+reload_config
+```
+
+:::
 - `DNS servers`: to set custom DNS servers that will be pushed to the clients, useful to avoid DNS leaks
 
 After creating the server, it\'s possible to add new clients (peers) directly from the WireGuard interface, click **Add peer** and fill the form as the following:
