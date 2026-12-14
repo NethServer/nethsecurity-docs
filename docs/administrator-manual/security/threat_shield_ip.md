@@ -212,7 +212,7 @@ The table has these columns:
 
 Click **Details** to see the latest logged lines for that row. Click **Refresh** to reload the list.
 
-The data come from the log lines that banIP writes when it drops a packet, kept in the firewall log store ([Victoria Logs](../advanced-cli/victoria_logs.md)). For this reason:
+The data come from the log lines that banIP writes when it drops a packet, kept in the firewall log store ([Victoria Logs](../advanced-cli/logs.md#reading-logs)). For this reason:
 
 - only the logged directions appear: enable `Log blocked inbound packets (from the Internet)` and `Log blocked outbound packets (from local networks)` in the `Settings` tab. Both options are enabled by default.
 - banIP limits how many log lines it writes, so `Hits` can be lower than the real number of blocked packets.

@@ -211,7 +211,7 @@ La tabella ha queste colonne:
 
 Fai clic su **Dettagli** per vedere le ultime righe di log registrate per quella riga. Fai clic su **Aggiorna** per ricaricare l'elenco.
 
-I dati vengono dalle righe di log che banIP scrive quando scarta un pacchetto, conservate nell'archivio dei log del firewall ([Victoria Logs](../advanced-cli/victoria_logs.md)). Per questo:
+I dati vengono dalle righe di log che banIP scrive quando scarta un pacchetto, conservate nell'archivio dei log del firewall ([Victoria Logs](../advanced-cli/logs.md#reading-logs)). Per questo:
 
 - compaiono solo le direzioni registrate nei log: abilita `Log dei pacchetti bloccati in entrata (da Internet)` e `Log dei pacchetti bloccati inoltrati dalle reti locali verso Internet` nella scheda `Impostazioni`. Entrambe le opzioni sono abilitate di default.
 - banIP limita quante righe di log scrive, quindi `Hit` può essere più basso del numero reale di pacchetti bloccati.
