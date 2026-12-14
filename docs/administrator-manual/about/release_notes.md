@@ -46,7 +46,7 @@ New installations no longer allow access to the web interface on port 9090 from 
 - High Availability: fail2ban runs only on the primary node.
 - Monitoring: Telegraf collects fail2ban ban metrics, and the attack reports include fail2ban bans.
 - Updated the Debian image used to build NethSecurity to 13.7.
-- WireGuard: new tunnel zones clamp the TCP MSS (`mtu_fix`).
+- WireGuard: new tunnel zones [clamp the TCP MSS](../vpn/wireguard.md#wireguard_mtu_fix-section) (`mtu_fix`).
 - Services that write on the data disk are stopped before it is unmounted at shutdown.
 
 **Bug fixes**

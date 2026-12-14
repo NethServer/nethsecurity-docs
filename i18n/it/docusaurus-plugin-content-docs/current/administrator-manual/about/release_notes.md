@@ -46,7 +46,7 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - High Availability: fail2ban è in esecuzione solo sul nodo primario.
 - Monitoraggio: Telegraf raccoglie le metriche dei blocchi di fail2ban, e i report degli attacchi includono i blocchi di fail2ban.
 - L'immagine Debian usata per compilare NethSecurity è stata aggiornata alla versione 13.7.
-- WireGuard: le zone dei nuovi tunnel limitano il TCP MSS (`mtu_fix`).
+- WireGuard: le zone dei nuovi tunnel [limitano il TCP MSS](../vpn/wireguard.md#wireguard_mtu_fix-section) (`mtu_fix`).
 - I servizi che scrivono sul disco dati vengono fermati prima che venga smontato allo spegnimento.
 
 **Correzioni di bug**
