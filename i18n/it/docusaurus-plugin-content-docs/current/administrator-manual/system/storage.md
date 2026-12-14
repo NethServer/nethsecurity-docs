@@ -40,9 +40,31 @@ L'archiviazione viene quindi:
 - Formattata con il filesystem `ext4`
 - Montata in `/mnt/data`
 - Utilizzata da Victoria Logs per archiviare i log in `/mnt/data/victoria-logs-data`. Per ulteriori dettagli, vedere [Rotazione dei log di archiviazione](../advanced-cli/logs.md#storage-log-rotation-section).
-- Sincronizzata quotidianamente (durante la notte) per dati aggiuntivi come metriche
 
 Per rimuovere l'archiviazione persistente e tornare alla registrazione in memoria, fare clic sul pulsante **Rimuovi archiviazione**.
+
+## Cosa viene salvato e per quanto tempo {#storage-retention-section}
+
+Cosa viene conservato, e per quanto tempo, dipende dalla presenza dello storage dati:
+
+| Dati | Con storage dati | Senza storage dati |
+|---|---|---|
+| Log ([Victoria Logs](../advanced-cli/logs.md#reading-logs)) | `/mnt/data/victoria-logs-data`, conservati per 1 anno | In memoria, conservati per 7 giorni e fino a 50 MB |
+| Metriche (VictoriaMetrics) | `/mnt/data/victoria-metrics-data`, conservate per 1 anno | In memoria, conservate per 7 giorni |
+| File di log di sistema `/var/log/messages` | In memoria, [ruotato in base alle dimensioni](../advanced-cli/logs.md#log-rotation-section) | Uguale |
+| Lease DHCP | `/mnt/data/dnsmasq/dhcp.leases` | `/tmp/dhcp.leases` |
+| Cronologia delle connessioni OpenVPN | Conservata sullo storage | In memoria |
+| [Ban per brute force](../security/threat_shield_ip.md#brute_force-section) | Conservati sullo storage, i ban attivi restano dopo un riavvio | In memoria |
+| Archivi delle regole IPS | `/mnt/data/ns-snort` | In memoria, scaricati di nuovo dopo un riavvio |
+
+I dati in memoria vengono persi a ogni riavvio. Se il firewall è collegato al [controller](./controller.md), il controller conserva una propria copia di log e metriche con la propria retention.
+
+Quando rimuovi lo storage, i servizi che lo usano vengono fermati e il disco viene smontato:
+
+- se lo storage era una partizione del disco di sistema, la partizione viene eliminata insieme ai suoi dati
+- se lo storage era un disco aggiuntivo, la sua partizione viene mantenuta, così i vecchi log si possono ancora leggere da un altro sistema
+
+Poi i servizi ripartono in memoria, come nella colonna "Senza storage dati", e i lease DHCP tornano in `/tmp`.
 
 ### Macchine virtuali
 
