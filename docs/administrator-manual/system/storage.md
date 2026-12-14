@@ -40,9 +40,31 @@ The storage is then:
 - Formatted with the `ext4` filesystem
 - Mounted at `/mnt/data`
 - Used by Victoria Logs to store logs under `/mnt/data/victoria-logs-data`. For more details, see [Storage log rotation](../advanced-cli/logs.md#storage-log-rotation-section).
-- Synchronized daily (at night) for additional data like metrics
 
 To remove persistent storage and return to in-memory logging, click on the button **Remove storage**.
+
+## What is stored and for how long {#storage-retention-section}
+
+What is kept, and for how long, depends on whether the data storage is configured:
+
+| Data | With data storage | Without data storage |
+|---|---|---|
+| Logs ([Victoria Logs](../advanced-cli/logs.md#reading-logs)) | `/mnt/data/victoria-logs-data`, kept for 1 year | In memory, kept for 7 days and up to 50 MB |
+| Metrics (VictoriaMetrics) | `/mnt/data/victoria-metrics-data`, kept for 1 year | In memory, kept for 7 days |
+| System log file `/var/log/messages` | In memory, [rotated by size](../advanced-cli/logs.md#log-rotation-section) | Same |
+| DHCP leases | `/mnt/data/dnsmasq/dhcp.leases` | `/tmp/dhcp.leases` |
+| OpenVPN connection history | Kept on the storage | In memory |
+| [Brute force bans](../security/threat_shield_ip.md#brute_force-section) | Kept on the storage, active bans survive a reboot | In memory |
+| IPS rule archives | `/mnt/data/ns-snort` | In memory, downloaded again after a reboot |
+
+Data in memory is lost at every reboot. If the firewall is connected to the [controller](./controller.md), the controller keeps its own copy of logs and metrics with its own retention.
+
+When you remove the storage, the services that use it are stopped and the disk is unmounted:
+
+- if the storage was a partition of the system disk, the partition is deleted together with its data
+- if the storage was an additional disk, its partition is kept, so the old logs can still be read from another system
+
+Then the services start again in memory, as in the "Without data storage" column, and the DHCP leases move back to `/tmp`.
 
 ### Virtual Machines
 
