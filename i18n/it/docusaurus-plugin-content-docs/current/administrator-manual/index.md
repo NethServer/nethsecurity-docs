@@ -16,7 +16,7 @@ Unified Threat Management (UTM) basata su OpenWrt.
 - **[Rete](./network/network.md)** — interfacce, DNS/DHCP, routing, multi-WAN, hotspot, reverse proxy e QoS
 - **[Utenti e oggetti](./users-objects/users_databases.md)** — database utenti, oggetti e [utenti amministrativi](./users-objects/administrative_users.md)
 - **[Firewall](./firewall/port_forward.md)** — inoltro porte, NAT, regole, connessioni, zone e criteri
-- **[Sicurezza](./security/content_filter.md)** — filtro contenuti, Threat Shield, DPI, FlashStart e IPS
+- **[Sicurezza](./security/content_filter.md)** — filtro contenuti, Threat Shield, DPI, FlashStart, IPS e crittografia post-quantistica
 - **[VPN](./vpn/openvpn_roadwarrior.md)** — OpenVPN, IPsec e WireGuard
 - **[Alta affidabilità](./high-availability/ha_overview_features_limitations.md)** — panoramica, configurazione e manutenzione
 - **[Migrazione](./migration.md)** — migra da NethServer 7 a NethSecurity
