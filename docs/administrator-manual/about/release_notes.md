@@ -10,7 +10,7 @@ NethSecurity releases changelogs.
 - List of [known bugs](https://github.com/NethServer/nethsecurity/issues?q=is%3Aissue%20is%3Aopen%20type%3ABug%20)
 - Discussions around [possible bugs](http://community.nethserver.org/c/bug)
 
-## Major changes on xx-xx-xx
+## Major changes on 2026-12-15
 
 Image version: `8.9.0` (based on OpenWrt 25.12.6)
 
@@ -30,6 +30,12 @@ New installations no longer allow access to the web interface on port 9090 from 
 - Disk monitoring: the `smartctl` and `nvme-cli` tools are included in the image, and Telegraf collects the disk health status.
 - OpenVPN: data channel offload (DCO) is enabled by default, for better performance.
 - The ulogd package is included in the image. It is installed but not running.
+- Administrators: `root` is the only account that can manage administrators, SSH settings, backup downloads and restores from file, image uploads and the NethServer 7 migration ([roles and permissions](../users-objects/administrative_users.md#admin_roles-section)).
+- Threat Shield IP: custom allowlists and blocklists downloaded from your own URLs, and a free collective defense list for registered firewalls ([Threat Shield IP](../security/threat_shield_ip.md)).
+- DPI filter: rules can use firewall objects as source ([DPI filter](../security/dpi_filter.md)).
+- Post-quantum cryptography: hybrid post-quantum key exchange, post-quantum defaults and TLS 1.3 for new OpenVPN instances, and an optional OpenSSH server with post-quantum host keys ([post-quantum cryptography](../security/post_quantum.md)).
+- Hardware watchdog drivers are available as extra packages ([hardware watchdog](../advanced-cli/watchdog.md)).
+- Live trace: a new page under Monitoring follows the traffic of a client and tells what blocks it.
 
 **Improvements**
 
@@ -40,6 +46,8 @@ New installations no longer allow access to the web interface on port 9090 from 
 - High Availability: fail2ban runs only on the primary node.
 - Monitoring: Telegraf collects fail2ban ban metrics, and the attack reports include fail2ban bans.
 - Updated the Debian image used to build NethSecurity to 13.7.
+- WireGuard: new tunnel zones clamp the TCP MSS (`mtu_fix`).
+- Services that write on the data disk are stopped before it is unmounted at shutdown.
 
 **Bug fixes**
 
@@ -48,6 +56,20 @@ New installations no longer allow access to the web interface on port 9090 from 
 - The DROP log rule of the IP/MAC binding is now rate limited, so it can no longer overload the CPU.
 - DPI: scripts now write their messages to the system log.
 - Some log messages now use a more suitable log level.
+- HA: services stay up on the active node after quick consecutive failovers.
+- NAT: the SNAT **Device** field lists network devices.
+- OpenVPN Road Warrior: fixed missing disabled accounts of users removed from a remote database.
+- Fixed an issue where some services were not started correctly at boot.
+- Migration from NethServer 7: fixed port forwards skipped with hairpin NAT and a blue zone.
+- IPsec: deleted tunnels are removed from the firewall zone.
+- DNS records: fixed wildcard records keeping the old address after edit or delete.
+- FlashStart: can be disabled even when its credentials are no longer valid.
+- Threat Shield DNS: fixed missing Google SafeSearch rules.
+
+**Security fixes**
+
+- OpenVPN Road Warrior: users removed from a remote LDAP database can no longer connect with certificate-only authentication.
+- Kernel: fixed CVE-2026-139281 and CVE-2026-143532.
 
 ## Major changes on 2026-11-09
 

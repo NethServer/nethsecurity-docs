@@ -10,7 +10,7 @@ Changelog dei rilasci di NethSecurity.
 - Elenco dei [bug noti](https://github.com/NethServer/nethsecurity/issues?q=is%3Aissue%20is%3Aopen%20type%3ABug%20)
 - Discussioni sui [possibili bug](http://community.nethserver.org/c/bug)
 
-## Principali modifiche il xx-xx-xx
+## Principali modifiche il 2026-12-15
 
 Versione immagine: `8.9.0` (basata su OpenWrt 25.12.6)
 
@@ -30,6 +30,12 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - Monitoraggio dei dischi: gli strumenti `smartctl` e `nvme-cli` sono inclusi nell'immagine, e Telegraf raccoglie lo stato di salute dei dischi.
 - OpenVPN: il data channel offload (DCO) è abilitato per impostazione predefinita, per prestazioni migliori.
 - Il pacchetto ulogd è incluso nell'immagine. È installato ma non in esecuzione.
+- Amministratori: `root` è l'unico account che può gestire gli amministratori, le impostazioni SSH, il download dei backup e il ripristino da file, il caricamento di immagini e la migrazione da NethServer 7 ([ruoli e permessi](../users-objects/administrative_users.md#admin_roles-section)).
+- Threat Shield IP: allowlist e blocklist personalizzate scaricate dai propri URL, e una lista gratuita di difesa collettiva per i firewall registrati ([Threat Shield IP](../security/threat_shield_ip.md)).
+- Filtro DPI: le regole possono usare gli oggetti del firewall come sorgente ([filtro DPI](../security/dpi_filter.md)).
+- Crittografia post-quantistica: scambio di chiavi ibrido post-quantistico, impostazioni predefinite post-quantistiche e TLS 1.3 per le nuove istanze OpenVPN, e un server OpenSSH opzionale con chiavi host post-quantistiche ([crittografia post-quantistica](../security/post_quantum.md)).
+- I driver per il watchdog hardware sono disponibili come pacchetti extra ([watchdog hardware](../advanced-cli/watchdog.md)).
+- Live trace: una nuova pagina in Monitoraggio segue il traffico di un client e indica cosa lo blocca.
 
 **Miglioramenti**
 
@@ -40,6 +46,8 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - High Availability: fail2ban è in esecuzione solo sul nodo primario.
 - Monitoraggio: Telegraf raccoglie le metriche dei blocchi di fail2ban, e i report degli attacchi includono i blocchi di fail2ban.
 - L'immagine Debian usata per compilare NethSecurity è stata aggiornata alla versione 13.7.
+- WireGuard: le zone dei nuovi tunnel limitano il TCP MSS (`mtu_fix`).
+- I servizi che scrivono sul disco dati vengono fermati prima che venga smontato allo spegnimento.
 
 **Correzioni di bug**
 
@@ -48,6 +56,20 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - La regola di log DROP del binding IP/MAC ora ha un limite di frequenza, quindi non può più sovraccaricare la CPU.
 - DPI: gli script ora scrivono i propri messaggi nel log di sistema.
 - Alcuni messaggi di log usano ora un livello di log più adatto.
+- HA: i servizi restano attivi sul nodo attivo dopo failover ravvicinati.
+- NAT: il campo **Device** della SNAT elenca i dispositivi di rete.
+- OpenVPN Road Warrior: corretta la mancata visualizzazione degli account disabilitati di utenti rimossi da un database remoto.
+- Corretto un problema per cui alcuni servizi non venivano avviati correttamente all'avvio.
+- Migrazione da NethServer 7: corretti i port forward saltati con hairpin NAT e una zona blue.
+- IPsec: i tunnel eliminati vengono rimossi dalla zona del firewall.
+- Record DNS: corretti i record wildcard che mantenevano il vecchio indirizzo dopo una modifica o un'eliminazione.
+- FlashStart: può essere disabilitato anche quando le sue credenziali non sono più valide.
+- Threat Shield DNS: corrette le regole Google SafeSearch mancanti.
+
+**Correzioni di sicurezza**
+
+- OpenVPN Road Warrior: gli utenti rimossi da un database LDAP remoto non possono più connettersi con l'autenticazione solo certificato.
+- Kernel: corrette le CVE-2026-139281 e CVE-2026-143532.
 
 ## Principali modifiche il 2026-11-09
 
