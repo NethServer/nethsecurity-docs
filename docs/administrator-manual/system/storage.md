@@ -40,9 +40,25 @@ The storage is then:
 - Formatted with the `ext4` filesystem
 - Mounted at `/mnt/data`
 - Used by `rsyslog` to write logs to `/mnt/data/log/messages`. For more details, see [Storage log rotation](../advanced-cli/logs.md#storage-log-rotation-section).
-- Synchronized daily (at night) for additional data like metrics
+- Synchronized daily (at night) for additional data
 
 To remove persistent storage and return to in-memory logging, click on the button **Remove storage**.
+
+## What is stored and for how long {#storage-retention-section}
+
+The data kept on the storage and its retention depend on whether the data storage is configured:
+
+| Data | With data storage | Without data storage |
+|---|---|---|
+| System log file | Saved in `/mnt/data/log/messages`, rotated as described in [Storage log rotation](../advanced-cli/logs.md#storage-log-rotation-section) | Kept in memory and lost at reboot |
+| Logs database (VictoriaLogs) | Saved in `/mnt/data/victoria-logs-data`, kept for 1 year | Kept in memory, for 7 days at most and limited to 50 MB |
+| Metrics (VictoriaMetrics) | Saved on the storage, kept for 1 year | Kept in memory, for 7 days at most |
+| DHCP leases | Saved in `/mnt/data/dnsmasq/dhcp.leases` | Kept in `/tmp/dhcp.leases` |
+| OpenVPN connection history | Kept permanently | Not kept permanently |
+
+Data in memory is lost at every reboot. If the firewall is connected to the [controller](./controller.md), the controller keeps its own copy of logs and metrics with its own retention.
+
+When you remove the storage, the firewall goes back to the "Without data storage" column: logs and metrics are written in memory again and the DHCP leases move back to `/tmp`. The disk is unmounted.
 
 ### Virtual Machines
 

@@ -36,6 +36,12 @@ The following parameters are optional:
 
 - `Controller name`: The name of the controller, used to create the VPN certification authority. You can leave it unchanged unless you have a specific requirement.
 - `Log retention`: The log retention period in days, default is 180 days. It applies to the logs stored in Loki.
+
+  :::note
+
+  In controller 2.4.1, changing `Log retention` saves the new value but Loki keeps using the previous one. To check the value in use, run `runagent -m nethsecurity-controller1 podman exec loki printenv LOKI_RETENTION`. The issue is fixed in controller 2.5.0: update the module to apply the new value.
+
+  :::
 - `Metrics retention`: The metrics retention period in days, default 15 days. It applies to the metrics stored in Prometheus and Timescale.
 - `MaxMind license key`: The controller can geolocate the IP addresses of the connected VPN clients and attackers. A map with the location of the clients and attackers will be displayed inside Grafana. The license key is required to enable the feature and download the MaxMind GeoIP2 database. To obtain a free license key, signup on the [MaxMind website](https://www.maxmind.com/en/geolite2/signup), then access the `Manage License Keys` page inside the account section. Generate a new license, copy the license key and paste it in the field.
 - `Allowed IPs`: The list of IP addresses or CIDR ranges that are allowed to access the controller web interface. By default, the list is empty, meaning that access is allowed from all IP addresses. You can restrict access to specific IPs or networks for security reasons. When enabled, only the registration endpoint (eg. `https://controller.nethserver.org/api/register`) will be accessible from the units, allowing them to register with the controller. All other traffic between the controller and the units will be routed through the VPN connection. This feature requires unit version 8.6 or later.
