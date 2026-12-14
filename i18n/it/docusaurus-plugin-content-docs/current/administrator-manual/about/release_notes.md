@@ -35,7 +35,7 @@ Le nuove installazioni non permettono più l'accesso all'interfaccia web sulla p
 - Filtro DPI: le regole possono usare gli oggetti del firewall come sorgente ([filtro DPI](../security/dpi_filter.md)).
 - Crittografia post-quantistica: scambio di chiavi ibrido post-quantistico, impostazioni predefinite post-quantistiche e TLS 1.3 per le nuove istanze OpenVPN, e un server OpenSSH opzionale con chiavi host post-quantistiche ([crittografia post-quantistica](../security/post_quantum.md)).
 - I driver per il watchdog hardware sono disponibili come pacchetti extra ([watchdog hardware](../advanced-cli/watchdog.md)).
-- Live trace: una nuova pagina in Monitoraggio segue il traffico di un client e indica cosa lo blocca.
+- Live trace: una nuova pagina in Monitoraggio segue il traffico di un client e indica cosa lo blocca ([Live trace](../monitoring/live_trace.md)).
 
 **Miglioramenti**
 

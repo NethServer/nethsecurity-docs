@@ -35,7 +35,7 @@ New installations no longer allow access to the web interface on port 9090 from 
 - DPI filter: rules can use firewall objects as source ([DPI filter](../security/dpi_filter.md)).
 - Post-quantum cryptography: hybrid post-quantum key exchange, post-quantum defaults and TLS 1.3 for new OpenVPN instances, and an optional OpenSSH server with post-quantum host keys ([post-quantum cryptography](../security/post_quantum.md)).
 - Hardware watchdog drivers are available as extra packages ([hardware watchdog](../advanced-cli/watchdog.md)).
-- Live trace: a new page under Monitoring follows the traffic of a client and tells what blocks it.
+- Live trace: a new page under Monitoring follows the traffic of a client and tells what blocks it ([Live trace](../monitoring/live_trace.md)).
 
 **Improvements**
 
