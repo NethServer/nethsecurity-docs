@@ -87,6 +87,7 @@ Il cluster HA supporta la sincronizzazione per un'ampia gamma di caratteristiche
 ### Limitazioni generali
 
 - I pacchetti extra non inclusi nell'immagine non sono supportati (ad esempio NUT, etherwake, ecc.)
+- Gli [aggiornamenti automatici dell'immagine](../system/updates.md#automatic_image_updates-section) non sono disponibili: aggiorna manualmente entrambi i nodi.
 - La configurazione del daemon syslog (rsyslog) non viene sincronizzata: se devi inviare i log a un server remoto, devi utilizzare il controller.
 - Dopo la prima sincronizzazione, il nodo secondario avrà lo stesso nome host del nodo primario. L'interfaccia utente web mostrerà il nome host del nodo primario, ma la dashboard indicherà il ruolo del nodo (primario o secondario). Inoltre, quando accedi alla console SSH, il prompt cambierà per indicare il ruolo del nodo. Vedi la sezione [Risoluzione dei problemi](./ha_maintenance_troubleshooting.md#troubleshooting_ha-section) per maggiori dettagli.
 

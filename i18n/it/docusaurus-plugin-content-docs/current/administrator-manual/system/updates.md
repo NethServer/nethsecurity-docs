@@ -76,6 +76,27 @@ A partire da NethSecurity 8.8, questa funzione è disponibile anche senza abbona
 
 Gli aggiornamenti automatici per i pacchetti possono essere abilitati dalla sezione `Aggiornamenti` nel menu `Sistema`, abilitando l'opzione `Aggiornamenti automatici`. Gli aggiornamenti vengono controllati quotidianamente e, se disponibili, vengono scaricati e installati automaticamente.
 
+## Aggiornamenti automatici dell'immagine {#automatic_image_updates-section}
+
+NethSecurity può installare automaticamente le nuove [immagini di sistema](#system_upgrades-section), nei giorni e all'orario scelti. Gli aggiornamenti automatici dell'immagine sono disabilitati per impostazione predefinita.
+
+Per configurarli, vai nella sezione `Aggiornamenti` del menu `Sistema` e fai clic su **Modifica programmazione** nella sezione `Aggiornamenti automatici dell'immagine`. Abilita gli aggiornamenti automatici, seleziona uno o più giorni della settimana e l'ora di inizio, quindi fai clic su **Salva**. La modifica viene applicata subito e una notifica conferma che è stata salvata.
+
+In ogni giorno selezionato, l'unità controlla se c'è una nuova immagine in un momento casuale entro 30 minuti dall'ora di inizio: ad esempio, con l'ora di inizio alle 03:00, il controllo parte tra le 03:00 e le 03:30. Giorni e ora usano il fuso orario dell'unità, indicato accanto alla fascia oraria. Il ritardo casuale distribuisce nel tempo i download di molte unità.
+
+Se è disponibile un'immagine più recente, l'unità la installa e si riavvia, mantenendo la configurazione. Durante il riavvio la rete non è disponibile per alcuni minuti: scegli un orario in cui è accettabile. Se l'immagine installata è già l'ultima, non succede nulla fino al controllo successivo.
+
+La sezione `Aggiornamenti automatici dell'immagine` mostra lo stato attuale, i giorni selezionati, la fascia oraria e la data del prossimo controllo.
+
+:::note
+
+- Gli aggiornamenti automatici dell'immagine non sono disponibili quando è configurata l'[alta affidabilità](../high-availability/ha_overview_features_limitations.md): aggiornare un solo nodo lascerebbe il cluster con due versioni diverse. Aggiorna manualmente entrambi i nodi.
+- Il controllo viene saltato se è già in corso un altro aggiornamento di sistema, ad esempio uno avviato dall'interfaccia utente.
+- Se l'aggiornamento non riesce, l'errore viene scritto nel log di sistema e l'unità continua a funzionare con l'immagine installata.
+- Puoi comunque aggiornare l'unità manualmente in qualsiasi momento, come descritto in [Aggiornamenti del sistema](#system_upgrades-section).
+
+:::
+
 ## Comandi di gestione pacchetti
 
 NethSecurity 8.8 utilizza `apk`. NethSecurity 8.7.2 e versioni precedenti utilizzano `opkg`. Utilizzare il seguente riferimento rapido quando si traducono esempi di comandi più vecchi:

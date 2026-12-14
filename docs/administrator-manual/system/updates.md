@@ -76,6 +76,27 @@ Starting from NethSecurity 8.8, this feature is available even without a subscri
 
 Automatic updates for packages can be enabled from the `Update` section under the `System` menu, by enabling the `Automatic updates` option. Updates are checked daily and, if available, they are automatically downloaded and installed.
 
+## Automatic image updates {#automatic_image_updates-section}
+
+NethSecurity can install new [system images](#system_upgrades-section) automatically, on the days and at the time you choose. Automatic image updates are disabled by default.
+
+To configure them, go to the `Updates` section under the `System` menu and click **Edit schedule** in the `Automatic image updates` section. Enable automatic updates, select one or more days of the week and the start hour, then click **Save**. The change is applied immediately, and a notification confirms that it was saved.
+
+On each selected day, the unit checks for a new image at a random moment within 30 minutes from the start hour: for example, with the start hour set to 03:00, the check starts between 03:00 and 03:30. Days and hour use the time zone of the unit, shown next to the time window. The random delay spreads the downloads of many units over time.
+
+If a newer image is available, the unit installs it and reboots, keeping its configuration. The network is unavailable for a few minutes during the reboot: choose a time when this is acceptable. If the installed image is already the latest one, nothing happens until the next check.
+
+The `Automatic image updates` section shows the current status, the selected days, the time window and the date of the next check.
+
+:::note
+
+- Automatic image updates are not available when [high availability](../high-availability/ha_overview_features_limitations.md) is configured: updating only one node would leave the cluster with two different versions. Update both nodes manually.
+- The check is skipped if another system update is already running, for example one started from the user interface.
+- If the update fails, the error is written in the system log, and the unit keeps running the installed image.
+- You can still update the unit manually at any time, as described in [System upgrades](#system_upgrades-section).
+
+:::
+
 ## Package manager commands
 
 NethSecurity 8.8 uses `apk`. NethSecurity 8.7.2 and earlier use `opkg`. Use the following quick reference when translating older command examples:
