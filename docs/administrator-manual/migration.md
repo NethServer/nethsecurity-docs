@@ -87,6 +87,15 @@ When using a remote LDAP or Active Directory server to authenticate OpenVPN Road
 
 NethSecurity only listens on HTTPS (port 443) for reverse proxy rules. If you had HTTP (port 80) reverse proxy rules on NethServer 7, update them to HTTPS. See [Reverse proxy](./network/reverse_proxy.md) for details.
 
+### Settings to recreate manually
+
+Some settings are not migrated, or are migrated only in part. Check each of them before replacing the old firewall:
+
+- **Policy routing**: MultiWAN providers are preserved, but divert rules are not. Recreate them, for example the rule that sends a mail server out through a specific WAN. See [MultiWAN](./network/multiwan.md).
+- **Threat Shield IP community lists**: only enterprise lists are migrated. Enable the community lists again. See [Threat Shield IP](./security/threat_shield_ip.md).
+- **Threat Shield DNS**: configure it again. See [Threat Shield DNS](./security/threat_shield_dns.md).
+- **Firewall rules that used objects**: objects are not recreated, and each rule keeps the IP/CIDR values they contained. Review these rules one by one and make sure none of them has an empty or overly broad source or destination. If you find one, fix it, then recreate the objects you need.
+
 Verify that all services are working. If you encounter issues, refer to the [troubleshooting guide](../tutorial/troubleshooting.md).
 
 The migration process is logged at `/root/migration.log`. This file is deleted after an image upgrade.
