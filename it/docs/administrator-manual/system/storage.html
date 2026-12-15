@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Archiviazione | NethSecurity documentation</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://docs.nethsecurity.org/it/docs/administrator-manual/system/storage"><meta data-rh="true" property="og:locale" content="it_IT"><meta data-rh="true" property="og:locale:alternate" content="en_US"><meta data-rh="true" name="docusaurus_locale" content="it"><meta data-rh="true" name="docsearch:language" content="it"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Archiviazione | NethSecurity documentation"><meta data-rh="true" name="description" content="storage-section}"><meta data-rh="true" property="og:description" content="storage-section}"><link data-rh="true" rel="icon" href="/it/img/favicon.png"><link data-rh="true" rel="canonical" href="https://docs.nethsecurity.org/it/docs/administrator-manual/system/storage"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/docs/administrator-manual/system/storage" hreflang="en-US"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/it/docs/administrator-manual/system/storage" hreflang="it-IT"><link data-rh="true" rel="alternate" href="https://docs.nethsecurity.org/docs/administrator-manual/system/storage" hreflang="x-default"><link data-rh="true" rel="preconnect" href="https://10HTUTQ94F-dsn.algolia.net" crossorigin="anonymous"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Archiviazione","item":"https://docs.nethsecurity.org/it/docs/administrator-manual/system/storage"}]}</script><link rel="search" type="application/opensearchdescription+xml" title="NethSecurity documentation" href="/it/opensearch.xml"><link rel="stylesheet" href="/it/assets/css/styles.9ee30886.css">
-<script src="/it/assets/js/runtime~main.f161044e.js" defer="defer"></script>
-<script src="/it/assets/js/main.d9ca75b4.js" defer="defer"></script>
+<script src="/it/assets/js/runtime~main.a7ce768f.js" defer="defer"></script>
+<script src="/it/assets/js/main.637552f1.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -36,10 +36,64 @@
 <ul>
 <li class="">Formattata con il filesystem <code>ext4</code></li>
 <li class="">Montata in <code>/mnt/data</code></li>
-<li class="">Utilizzata da <code>rsyslog</code> per scrivere i log in <code>/mnt/data/log/messages</code>. Per ulteriori dettagli, vedere <a class="" href="/it/docs/administrator-manual/advanced-cli/logs#storage-log-rotation-section">Rotazione dei log di archiviazione</a>.</li>
-<li class="">Sincronizzata quotidianamente (durante la notte) per dati aggiuntivi come metriche</li>
+<li class="">Utilizzata da Victoria Logs per archiviare i log in <code>/mnt/data/victoria-logs-data</code>. Per ulteriori dettagli, vedere <a class="" href="/it/docs/administrator-manual/advanced-cli/logs#storage-log-rotation-section">Rotazione dei log di archiviazione</a>.</li>
 </ul>
 <p>Per rimuovere l&#x27;archiviazione persistente e tornare alla registrazione in memoria, fare clic sul pulsante <strong>Rimuovi archiviazione</strong>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="storage-retention-section">Cosa viene salvato e per quanto tempo<a href="#storage-retention-section" class="hash-link" aria-label="Link diretto a Cosa viene salvato e per quanto tempo" title="Link diretto a Cosa viene salvato e per quanto tempo" translate="no">​</a></h2>
+<p>Cosa viene conservato, e per quanto tempo, dipende dalla presenza dello storage dati:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Dati</th><th>Con storage dati</th><th>Senza storage dati</th></tr></thead><tbody><tr><td>Log (<a class="" href="/it/docs/administrator-manual/advanced-cli/logs#reading-logs">Victoria Logs</a>)</td><td><code>/mnt/data/victoria-logs-data</code>, conservati per 1 anno</td><td>In memoria, conservati per 7 giorni e fino a 50 MB</td></tr><tr><td>Metriche (VictoriaMetrics)</td><td><code>/mnt/data/victoria-metrics-data</code>, conservate per 1 anno</td><td>In memoria, conservate per 7 giorni</td></tr><tr><td>File di log di sistema <code>/var/log/messages</code></td><td>In memoria, <a class="" href="/it/docs/administrator-manual/advanced-cli/logs#log-rotation-section">ruotato in base alle dimensioni</a></td><td>Uguale</td></tr><tr><td>Lease DHCP</td><td><code>/mnt/data/dnsmasq/dhcp.leases</code></td><td><code>/tmp/dhcp.leases</code></td></tr><tr><td>Cronologia delle connessioni OpenVPN</td><td>Conservata sullo storage</td><td>In memoria</td></tr><tr><td><a class="" href="/it/docs/administrator-manual/security/threat_shield_ip#brute_force-section">Ban per brute force</a></td><td>Conservati sullo storage, i ban attivi restano dopo un riavvio</td><td>In memoria</td></tr><tr><td>Archivi delle regole IPS</td><td><code>/mnt/data/ns-snort</code></td><td>In memoria, scaricati di nuovo dopo un riavvio</td></tr></tbody></table>
+<p>I dati in memoria vengono persi a ogni riavvio. Se il firewall è collegato al <a class="" href="/it/docs/administrator-manual/system/controller">controller</a>, il controller conserva una propria copia di log e metriche con la propria retention.</p>
+<p>Quando rimuovi lo storage, i servizi che lo usano vengono fermati e il disco viene smontato:</p>
+<ul>
+<li class="">se lo storage era una partizione del disco di sistema, la partizione viene eliminata insieme ai suoi dati</li>
+<li class="">se lo storage era un disco aggiuntivo, la sua partizione viene mantenuta, così i vecchi log si possono ancora leggere da un altro sistema</li>
+</ul>
+<p>Poi i servizi ripartono in memoria, come nella colonna &quot;Senza storage dati&quot;, e i lease DHCP tornano in <code>/tmp</code>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="macchine-virtuali">Macchine virtuali<a href="#macchine-virtuali" class="hash-link" aria-label="Link diretto a Macchine virtuali" title="Link diretto a Macchine virtuali" translate="no">​</a></h3>
 <p>Quando si installa NethSecurity su una macchina virtuale, il metodo consigliato è generare il disco virtuale dall&#x27;immagine ufficiale. In questa modalità, i log non vengono archiviati in modo persistente per impostazione predefinita. Per abilitare l&#x27;archiviazione persistente dei log, è necessario collegare un secondo disco virtuale alla macchina virtuale. In alternativa, è possibile estendere il disco virtuale e utilizzare lo spazio libero del disco per creare una nuova partizione come su un hardware fisico.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="behavior-in-versions-prior-to-8.6">Comportamento nelle versioni precedenti a 8.6<a href="#behavior-in-versions-prior-to-8.6" class="hash-link" aria-label="Link diretto a Comportamento nelle versioni precedenti a 8.6" title="Link diretto a Comportamento nelle versioni precedenti a 8.6" translate="no">​</a></h3>
@@ -63,6 +117,6 @@
 </ul>
 <p><code>parted /dev/sda print</code></p>
 <p>La partizione 3 non dovrebbe essere visibile.</p>
-<p>Ora l&#x27;archiviazione è pronta per essere configurata per i log dall&#x27;interfaccia web.</p></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/NethServer/nethsecurity-docs/tree/main/docs/administrator-manual/system/storage.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Modifica questa pagina</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Pagina del documento"><a class="pagination-nav__link pagination-nav__link--prev" href="/it/docs/administrator-manual/system/updates"><div class="pagination-nav__sublabel">Precedente</div><div class="pagination-nav__label">Aggiornamenti</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/it/docs/administrator-manual/system/reset_recovery"><div class="pagination-nav__sublabel">Successivo</div><div class="pagination-nav__label">Ripristino di fabbrica</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#configurazione-manuale" class="table-of-contents__link toc-highlight">Configurazione manuale</a><ul><li><a href="#macchine-virtuali" class="table-of-contents__link toc-highlight">Macchine virtuali</a></li><li><a href="#behavior-in-versions-prior-to-8.6" class="table-of-contents__link toc-highlight">Comportamento nelle versioni precedenti a 8.6</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Documentazione</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/it/docs/administrator-manual">Manuale amministratore</a></li><li class="footer__item"><a class="footer__link-item" href="/it/docs/tutorial">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/it/docs/tools">Strumenti</a></li><li class="footer__item"><a href="https://nethserver.github.io/nethsecurity/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Manuale dello sviluppatore<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.nethsecurity.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Sito NethSecurity<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://community.nethserver.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Comunità NethServer<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Altro</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/it/docs/administrator-manual/installation/download">Download</a></li><li class="footer__item"><a href="/it/packages/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Package browser<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/NethServer/nethsecurity-docs" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Nethesis Srl and the NethSecurity project contributors</div></div></div></footer></div>
+<p>Ora l&#x27;archiviazione è pronta per essere configurata per i log dall&#x27;interfaccia web.</p></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/NethServer/nethsecurity-docs/tree/main/docs/administrator-manual/system/storage.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Modifica questa pagina</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Pagina del documento"><a class="pagination-nav__link pagination-nav__link--prev" href="/it/docs/administrator-manual/system/updates"><div class="pagination-nav__sublabel">Precedente</div><div class="pagination-nav__label">Aggiornamenti</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/it/docs/administrator-manual/system/reset_recovery"><div class="pagination-nav__sublabel">Successivo</div><div class="pagination-nav__label">Ripristino di fabbrica</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#configurazione-manuale" class="table-of-contents__link toc-highlight">Configurazione manuale</a></li><li><a href="#storage-retention-section" class="table-of-contents__link toc-highlight">Cosa viene salvato e per quanto tempo</a><ul><li><a href="#macchine-virtuali" class="table-of-contents__link toc-highlight">Macchine virtuali</a></li><li><a href="#behavior-in-versions-prior-to-8.6" class="table-of-contents__link toc-highlight">Comportamento nelle versioni precedenti a 8.6</a></li></ul></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Documentazione</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/it/docs/administrator-manual">Manuale amministratore</a></li><li class="footer__item"><a class="footer__link-item" href="/it/docs/tutorial">Tutorial</a></li><li class="footer__item"><a class="footer__link-item" href="/it/docs/tools">Strumenti</a></li><li class="footer__item"><a href="https://nethserver.github.io/nethsecurity/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Manuale dello sviluppatore<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.nethsecurity.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Sito NethSecurity<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://community.nethserver.org" target="_blank" rel="noopener noreferrer" class="footer__link-item">Comunità NethServer<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Altro</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/it/docs/administrator-manual/installation/download">Download</a></li><li class="footer__item"><a href="/it/packages/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Package browser<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/NethServer/nethsecurity-docs" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Nethesis Srl and the NethSecurity project contributors</div></div></div></footer></div>
 </body>
 </html>
