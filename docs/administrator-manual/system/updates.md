@@ -18,6 +18,18 @@ Typically they could be performed automatically, but at any time it is possible 
 
 When using this method, the version of the image shown inside the dashboard does not change, but the system is updated with the latest fixes.
 
+## Automatic package updates
+
+:::note
+
+No subscription required
+
+Starting from NethSecurity 8.8, this feature is available even without a subscription.
+
+:::
+
+Automatic updates for packages can be enabled from the `Update` section under the `System` menu, by enabling the `Automatic updates` option. Updates are checked daily and, if available, they are automatically downloaded and installed.
+
 ## System upgrades {#system_upgrades-section}
 
 This types of upgrages involve the transition to a new version of the firmware that introduces new features, improvements and wider hardware support.
@@ -64,18 +76,6 @@ After the upgrade, ensure that the system has internet access, then restore the 
     opkg update
     grep -E '\w+\s+overlay$' /etc/backup/installed_packages.txt | awk '{print $1}' | xargs opkg install
 
-## Automatic package updates
-
-:::note
-
-No subscription required
-
-Starting from NethSecurity 8.8, this feature is available even without a subscription.
-
-:::
-
-Automatic updates for packages can be enabled from the `Update` section under the `System` menu, by enabling the `Automatic updates` option. Updates are checked daily and, if available, they are automatically downloaded and installed.
-
 ## Automatic image updates {#automatic_image_updates-section}
 
 NethSecurity can install new [system images](#system_upgrades-section) automatically, on the days and at the time you choose. Automatic image updates are disabled by default.
@@ -91,7 +91,6 @@ The `Automatic image updates` section shows the current status, the selected day
 :::note
 
 - Automatic image updates are not available when [high availability](../high-availability/ha_overview_features_limitations.md) is configured: updating only one node would leave the cluster with two different versions. Update both nodes manually.
-- The check is skipped if another system update is already running, for example one started from the user interface.
 - If the update fails, the error is written in the system log, and the unit keeps running the installed image.
 - You can still update the unit manually at any time, as described in [System upgrades](#system_upgrades-section).
 

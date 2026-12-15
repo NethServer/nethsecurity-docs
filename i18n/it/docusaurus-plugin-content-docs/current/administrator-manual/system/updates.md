@@ -18,6 +18,18 @@ Tipicamente potrebbero essere eseguiti automaticamente, ma in qualsiasi momento 
 
 Quando si utilizza questo metodo, la versione dell'immagine visualizzata nel dashboard non cambia, ma il sistema viene aggiornato con le ultime correzioni.
 
+## Aggiornamenti automatici dei pacchetti
+
+:::note
+
+Nessun abbonamento richiesto
+
+A partire da NethSecurity 8.8, questa funzione è disponibile anche senza abbonamento.
+
+:::
+
+Gli aggiornamenti automatici per i pacchetti possono essere abilitati dalla sezione `Aggiornamenti` nel menu `Sistema`, abilitando l'opzione `Aggiornamenti automatici`. Gli aggiornamenti vengono controllati quotidianamente e, se disponibili, vengono scaricati e installati automaticamente.
+
 ## Aggiornamenti del sistema {#system_upgrades-section}
 
 Questi tipi di aggiornamenti comportano la transizione a una nuova versione del firmware che introduce nuove funzionalità, miglioramenti e un supporto hardware più ampio.
@@ -64,18 +76,6 @@ Dopo l'aggiornamento, assicurati che il sistema abbia accesso a Internet, quindi
     opkg update
     grep -E '\w+\s+overlay$' /etc/backup/installed_packages.txt | awk '{print $1}' | xargs opkg install
 
-## Aggiornamenti automatici dei pacchetti
-
-:::note
-
-Nessun abbonamento richiesto
-
-A partire da NethSecurity 8.8, questa funzione è disponibile anche senza abbonamento.
-
-:::
-
-Gli aggiornamenti automatici per i pacchetti possono essere abilitati dalla sezione `Aggiornamenti` nel menu `Sistema`, abilitando l'opzione `Aggiornamenti automatici`. Gli aggiornamenti vengono controllati quotidianamente e, se disponibili, vengono scaricati e installati automaticamente.
-
 ## Aggiornamenti automatici dell'immagine {#automatic_image_updates-section}
 
 NethSecurity può installare automaticamente le nuove [immagini di sistema](#system_upgrades-section), nei giorni e all'orario scelti. Gli aggiornamenti automatici dell'immagine sono disabilitati per impostazione predefinita.
@@ -91,7 +91,6 @@ La sezione `Aggiornamenti automatici dell'immagine` mostra lo stato attuale, i g
 :::note
 
 - Gli aggiornamenti automatici dell'immagine non sono disponibili quando è configurata l'[alta affidabilità](../high-availability/ha_overview_features_limitations.md): aggiornare un solo nodo lascerebbe il cluster con due versioni diverse. Aggiorna manualmente entrambi i nodi.
-- Il controllo viene saltato se è già in corso un altro aggiornamento di sistema, ad esempio uno avviato dall'interfaccia utente.
 - Se l'aggiornamento non riesce, l'errore viene scritto nel log di sistema e l'unità continua a funzionare con l'immagine installata.
 - Puoi comunque aggiornare l'unità manualmente in qualsiasi momento, come descritto in [Aggiornamenti del sistema](#system_upgrades-section).
 
