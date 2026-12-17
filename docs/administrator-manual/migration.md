@@ -142,8 +142,8 @@ After the changes, devices use shorter names (e.g., `b0`, `b0.20`), compatible w
 | Static IPv4 routes | Migrated | |
 | Port forwards | Migrated | If you use port forwarding for an FTP server, you must explicitly enable the FTP conntrack helper on the WAN zone. See [Port Forward](./firewall/port_forward.md) for details. |
 | Firewall zones | Migrated | Green → `lan`, red → `wan`, orange → `dmz`, blue → `guest`. If a blue zone existed, DNS and DHCP accept rules are added automatically. |
-| Firewall rules | Migrated with conversion | Rules using NDPI services are not supported. Source/destination objects are converted to IP/CIDR values. NAT helpers are loaded automatically. |
-| Firewall objects | Not recreated | Objects cannot be reimported automatically. Rules that used objects are converted to the corresponding IP/CIDR values. |
+| Firewall rules | Migrated with conversion | Rules using NDPI services are not supported. Source/destination objects stay linked to the migrated host sets, see [Firewall objects](#firewall-objects). NAT helpers are loaded automatically. |
+| Firewall objects | Migrated with limits | Hosts, CIDR subnets, IP ranges and host groups become host sets. See [Firewall objects](#firewall-objects). |
 | MultiWAN | Partial | Providers are preserved. Divert rules (policy routing) are not migrated. |
 | QoS | Partial | Classes with reserved bandwidth and related rules are not supported. |
 | OpenVPN Road Warrior | Partial | Settings are migrated. The accounting database and mail notifications are not migrated. For remote Active Directory auth, see [Remote databases](./users-objects/users_databases.md). |
@@ -158,7 +158,29 @@ After the changes, devices use shorter names (e.g., `b0`, `b0.20`), compatible w
 ### Remapping Examples
 
 - **VLAN remapping**: if VLAN 20 was on `eth1` on the source and `eth1` is mapped to `eth2` on the destination, VLAN 20 is automatically recreated on `eth2`.
-- **Firewall object conversion**: if a rule used a host set `BranchOffice` with value `10.20.30.0/24`, the migrated rule keeps `10.20.30.0/24` directly instead of recreating the object.
+- **Firewall object conversion**: if a rule used a CIDR subnet `Branch-Office` with value `10.20.30.0/24`, the migrated rule uses the host set `BranchOffice` with the same value.
+
+### Firewall objects {#firewall-objects}
+
+NethServer 7 firewall objects are migrated to host sets, in **Users and objects** → **Objects**:
+
+- a host becomes a host set with one IP address
+- a CIDR subnet becomes a host set with one network; a subnet written with host bits, like `10.1.1.5/24`, is saved as its network `10.1.1.0/24`
+- an IP range becomes a host set with one range `start-end`
+- a host group becomes a host set that references the migrated hosts; a member that is a DHCP reservation or a DNS record points to that reservation or record if it was migrated, otherwise its IP address is used
+
+The migration works as follows:
+
+- MAC addresses, time conditions, services and zones are not migrated as objects
+- a rule with a MAC address as source keeps the MAC address inside the rule; a rule with a MAC address as destination is not migrated and is listed among the skipped rules of the export
+- host set names allow only letters and digits, up to 16 characters: other characters are removed from the NethServer 7 name, a longer name keeps its first 8 and last 8 characters, and a number is added if two objects get the same name
+- the host set description contains the full NethServer 7 name, followed by the NethServer 7 description when it differs from the name, for example `cidr1 - cidr 1 my`; a description equal to the name ignoring case is not repeated, so the object `allarmi` with description `Allarmi` gets just `allarmi`
+- objects without addresses, like an empty group, are not migrated
+- if two object names differ only by symbols, like `a-b` and `a_b`, only the first object is migrated; rules that use the second one keep the plain IP addresses
+- OpenVPN Road Warrior hosts (objects named `vpn-rw-<user>`) become normal host sets, not linked to the VPN users
+- firewall rules stay linked to the migrated objects when the object holds exactly the addresses the rule had; otherwise the rule is migrated with the plain IP addresses
+- port forwards stay linked only when the destination is a single host (a host, a DHCP reservation or a DNS record) with exactly the destination address of the port forward; otherwise, as with a group, a subnet or a range, the plain IP address is kept
+- archives exported by an older version of the **Firewall Migration** application contain no objects: they are imported as before, with plain IP addresses
 
 ### Not migrated features
 
