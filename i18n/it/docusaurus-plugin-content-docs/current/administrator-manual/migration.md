@@ -142,8 +142,8 @@ Dopo le modifiche, i dispositivi usano nomi più corti (es. `b0`, `b0.20`), comp
 | Rotte IPv4 statiche | Migrata | |
 | Port forward | Migrata | Se utilizzi il port forwarding per un server FTP, devi abilitare esplicitamente l’helper conntrack FTP sulla zona WAN. Consulta la sezione [Port Forward](./firewall/port_forward.md) per i dettagli.|
 | Zone firewall | Migrata | Green → `lan`, red → `wan`, orange → `dmz`, blue → `guest`. Se esisteva una zona blue, le regole di accettazione DNS e DHCP vengono aggiunte automaticamente. |
-| Regole firewall | Migrata con conversione | Le regole che usano servizi NDPI non sono supportate. Gli oggetti sorgente/destinazione vengono convertiti in valori IP/CIDR. |
-| Oggetti firewall | Non ricreati | Gli oggetti non possono essere reimportati automaticamente. Le regole che usavano oggetti vengono convertite nei corrispondenti valori IP/CIDR. |
+| Regole firewall | Migrata con conversione | Le regole che usano servizi NDPI non sono supportate. Gli oggetti sorgente/destinazione restano collegati agli insiemi di host migrati, vedi [Oggetti firewall](#firewall-objects). |
+| Oggetti firewall | Migrati con limitazioni | Host, subnet CIDR, intervalli IP e gruppi di host diventano insiemi di host. Vedi [Oggetti firewall](#firewall-objects). |
 | MultiWAN | Parziale | I provider vengono mantenuti. Le regole divert (policy routing) non vengono migrate. |
 | QoS | Parziale | Le classi con larghezza di banda riservata e le regole correlate non sono supportate. |
 | OpenVPN Road Warrior | Parziale | Le impostazioni vengono migrate. Il database di accounting e le notifiche email non vengono migrati. Per l'autenticazione tramite Active Directory remoto, vedi [Database remoti](./users-objects/users_databases.md). |
@@ -158,7 +158,29 @@ Dopo le modifiche, i dispositivi usano nomi più corti (es. `b0`, `b0.20`), comp
 ### Esempi di rimappatura
 
 - **Rimappatura VLAN**: se la VLAN 20 era su `eth1` sulla sorgente e `eth1` viene mappato a `eth2` sulla destinazione, la VLAN 20 viene ricreata automaticamente su `eth2`.
-- **Conversione oggetti firewall**: se una regola usava un host set `BranchOffice` con valore `10.20.30.0/24`, la regola migrata mantiene direttamente `10.20.30.0/24` invece di ricreare l'oggetto.
+- **Conversione oggetti firewall**: se una regola usava una subnet CIDR `Branch-Office` con valore `10.20.30.0/24`, la regola migrata usa l'insieme di host `BranchOffice` con lo stesso valore.
+
+### Oggetti firewall {#firewall-objects}
+
+Gli oggetti firewall di NethServer 7 vengono migrati come insiemi di host, in **Utenti e oggetti** → **Oggetti**:
+
+- un host diventa un insieme di host con un indirizzo IP
+- una subnet CIDR diventa un insieme di host con una rete; una subnet scritta con i bit di host, come `10.1.1.5/24`, viene salvata come la sua rete `10.1.1.0/24`
+- un intervallo IP diventa un insieme di host con un intervallo `inizio-fine`
+- un gruppo di host diventa un insieme di host che fa riferimento agli host migrati; un membro che è una prenotazione DHCP, un record DNS o un host OpenVPN Road Warrior punta a quella prenotazione, a quel record o a quell'utente VPN se è stato migrato, altrimenti viene usato il suo indirizzo IP
+
+La migrazione funziona così:
+
+- indirizzi MAC, condizioni temporali, servizi e zone non vengono migrati come oggetti
+- una regola con un indirizzo MAC come sorgente mantiene l'indirizzo MAC nella regola; una regola con un indirizzo MAC come destinazione non viene migrata ed è elencata tra le regole saltate dell'esportazione
+- i nomi degli insiemi di host ammettono solo lettere e numeri, fino a 16 caratteri: gli altri caratteri vengono rimossi dal nome di NethServer 7, un nome più lungo mantiene i primi 8 e gli ultimi 8 caratteri, e viene aggiunto un numero se due oggetti ottengono lo stesso nome
+- la descrizione dell'insieme di host contiene il nome completo di NethServer 7, seguito dalla descrizione di NethServer 7 quando è diversa dal nome, per esempio `cidr1 - cidr 1 my`; una descrizione uguale al nome, a meno di maiuscole e minuscole, non viene ripetuta, quindi l'oggetto `allarmi` con descrizione `Allarmi` ottiene solo `allarmi`
+- gli oggetti senza indirizzi, come un gruppo vuoto, non vengono migrati
+- se i nomi di due oggetti differiscono solo per i simboli, come `a-b` e `a_b`, viene migrato solo il primo oggetto; le regole che usano il secondo mantengono gli indirizzi IP
+- gli host OpenVPN Road Warrior (oggetti chiamati `vpn-rw-<utente>`) non vengono importati: regole, port forward e gruppi di host usano al loro posto l'utente VPN migrato; se l'utente non è stato migrato, ha un indirizzo IP diverso o il suo nome è usato da più utenti VPN, l'host diventa un normale insieme di host
+- le regole firewall restano collegate agli oggetti migrati quando l'oggetto contiene esattamente gli indirizzi che aveva la regola; altrimenti la regola viene migrata con gli indirizzi IP
+- i port forward restano collegati solo quando la destinazione è un singolo host (un host, una prenotazione DHCP, un record DNS o un utente VPN) con esattamente l'indirizzo di destinazione del port forward; altrimenti, come con un gruppo, una subnet o un intervallo, viene mantenuto l'indirizzo IP
+- gli archivi esportati da una versione precedente dell'applicazione **Firewall Migration** non contengono oggetti: vengono importati come prima, con gli indirizzi IP
 
 ### Funzionalità non migrate
 

@@ -24,6 +24,8 @@ Il sistema fornisce diversi tipi di oggetti firewall:
 - Insiemi di host: gruppi di indirizzi IP, reti o intervalli
 - Insiemi di domini: collezioni di nomi di dominio che si risolvono in indirizzi IP
 
+Gli insiemi di host e gli insiemi di domini possono avere anche una descrizione facoltativa, fino a 64 caratteri.
+
 ## Lease statici
 
 I [lease statici](../network/dns_dhcp.md#static_leases-section), noti anche come prenotazioni DHCP, consentono di assegnare indirizzi IP fissi a dispositivi specifici sulla rete. Questa funzione combina la comodità del DHCP con la stabilità dell'indirizzamento IP statico.

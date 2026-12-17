@@ -24,6 +24,8 @@ The system provides several types of firewall objects:
 - Host Sets: groups of IP addresses, networks, or ranges
 - Domain Sets: collections of domain names that resolve to IP addresses
 
+Host sets and domain sets can also have an optional description, up to 64 characters.
+
 ## Static Leases
 
 [Static leases](../network/dns_dhcp.md#static_leases-section), also known as DHCP reservations, allow you to assign fixed IP addresses to specific devices on your network. This feature combines the convenience of DHCP with the stability of static IP addressing.
