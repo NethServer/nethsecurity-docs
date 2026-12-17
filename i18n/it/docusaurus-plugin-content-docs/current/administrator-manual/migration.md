@@ -167,7 +167,7 @@ Gli oggetti firewall di NethServer 7 vengono migrati come insiemi di host, in **
 - un host diventa un insieme di host con un indirizzo IP
 - una subnet CIDR diventa un insieme di host con una rete; una subnet scritta con i bit di host, come `10.1.1.5/24`, viene salvata come la sua rete `10.1.1.0/24`
 - un intervallo IP diventa un insieme di host con un intervallo `inizio-fine`
-- un gruppo di host diventa un insieme di host che fa riferimento agli host migrati; un membro che è una prenotazione DHCP o un record DNS punta a quella prenotazione o a quel record se è stato migrato, altrimenti viene usato il suo indirizzo IP
+- un gruppo di host diventa un insieme di host che fa riferimento agli host migrati; un membro che è una prenotazione DHCP, un record DNS o un host OpenVPN Road Warrior punta a quella prenotazione, a quel record o a quell'utente VPN se è stato migrato, altrimenti viene usato il suo indirizzo IP
 
 La migrazione funziona così:
 
@@ -177,9 +177,9 @@ La migrazione funziona così:
 - la descrizione dell'insieme di host contiene il nome completo di NethServer 7, seguito dalla descrizione di NethServer 7 quando è diversa dal nome, per esempio `cidr1 - cidr 1 my`; una descrizione uguale al nome, a meno di maiuscole e minuscole, non viene ripetuta, quindi l'oggetto `allarmi` con descrizione `Allarmi` ottiene solo `allarmi`
 - gli oggetti senza indirizzi, come un gruppo vuoto, non vengono migrati
 - se i nomi di due oggetti differiscono solo per i simboli, come `a-b` e `a_b`, viene migrato solo il primo oggetto; le regole che usano il secondo mantengono gli indirizzi IP
-- gli host OpenVPN Road Warrior (oggetti chiamati `vpn-rw-<utente>`) diventano normali insiemi di host, non collegati agli utenti VPN
+- gli host OpenVPN Road Warrior (oggetti chiamati `vpn-rw-<utente>`) non vengono importati: regole, port forward e gruppi di host usano al loro posto l'utente VPN migrato; se l'utente non è stato migrato, ha un indirizzo IP diverso o il suo nome è usato da più utenti VPN, l'host diventa un normale insieme di host
 - le regole firewall restano collegate agli oggetti migrati quando l'oggetto contiene esattamente gli indirizzi che aveva la regola; altrimenti la regola viene migrata con gli indirizzi IP
-- i port forward restano collegati solo quando la destinazione è un singolo host (un host, una prenotazione DHCP o un record DNS) con esattamente l'indirizzo di destinazione del port forward; altrimenti, come con un gruppo, una subnet o un intervallo, viene mantenuto l'indirizzo IP
+- i port forward restano collegati solo quando la destinazione è un singolo host (un host, una prenotazione DHCP, un record DNS o un utente VPN) con esattamente l'indirizzo di destinazione del port forward; altrimenti, come con un gruppo, una subnet o un intervallo, viene mantenuto l'indirizzo IP
 - gli archivi esportati da una versione precedente dell'applicazione **Firewall Migration** non contengono oggetti: vengono importati come prima, con gli indirizzi IP
 
 ### Funzionalità non migrate

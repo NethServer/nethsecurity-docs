@@ -167,7 +167,7 @@ NethServer 7 firewall objects are migrated to host sets, in **Users and objects*
 - a host becomes a host set with one IP address
 - a CIDR subnet becomes a host set with one network; a subnet written with host bits, like `10.1.1.5/24`, is saved as its network `10.1.1.0/24`
 - an IP range becomes a host set with one range `start-end`
-- a host group becomes a host set that references the migrated hosts; a member that is a DHCP reservation or a DNS record points to that reservation or record if it was migrated, otherwise its IP address is used
+- a host group becomes a host set that references the migrated hosts; a member that is a DHCP reservation, a DNS record or an OpenVPN Road Warrior host points to that reservation, record or VPN user if it was migrated, otherwise its IP address is used
 
 The migration works as follows:
 
@@ -177,9 +177,9 @@ The migration works as follows:
 - the host set description contains the full NethServer 7 name, followed by the NethServer 7 description when it differs from the name, for example `cidr1 - cidr 1 my`; a description equal to the name ignoring case is not repeated, so the object `allarmi` with description `Allarmi` gets just `allarmi`
 - objects without addresses, like an empty group, are not migrated
 - if two object names differ only by symbols, like `a-b` and `a_b`, only the first object is migrated; rules that use the second one keep the plain IP addresses
-- OpenVPN Road Warrior hosts (objects named `vpn-rw-<user>`) become normal host sets, not linked to the VPN users
+- OpenVPN Road Warrior hosts (objects named `vpn-rw-<user>`) are not imported: rules, port forwards and host groups use the migrated VPN user instead; if the user was not migrated, has a different IP address or its name is used by more VPN users, the host becomes a normal host set
 - firewall rules stay linked to the migrated objects when the object holds exactly the addresses the rule had; otherwise the rule is migrated with the plain IP addresses
-- port forwards stay linked only when the destination is a single host (a host, a DHCP reservation or a DNS record) with exactly the destination address of the port forward; otherwise, as with a group, a subnet or a range, the plain IP address is kept
+- port forwards stay linked only when the destination is a single host (a host, a DHCP reservation, a DNS record or a VPN user) with exactly the destination address of the port forward; otherwise, as with a group, a subnet or a range, the plain IP address is kept
 - archives exported by an older version of the **Firewall Migration** application contain no objects: they are imported as before, with plain IP addresses
 
 ### Not migrated features
